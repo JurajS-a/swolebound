@@ -2,6 +2,7 @@ name = "swolebound"
 main = "rules/server/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true            # the free ...workers.dev address is on
+keep_vars = true              # a deploy never removes what was typed into the Cloudflare dashboard
 
 [assets]
 directory = "./rules/server/public"        # made by: python3 game/build.py rules/server/public --real
@@ -14,5 +15,5 @@ binding = "DB"
 
 [vars]
 SITE_URL = "https://swolebound.juraj-saric63.workers.dev"
-HEVY_CLIENT_ID = "PASTE-THE-CLIENT-ID-HERE"
+HEVY_CLIENT_ID = "b77112c23873752ecd1c8ba160b73288"
 # The client secret never goes in this file: add it in the Cloudflare dashboard as a Secret
