@@ -86,6 +86,7 @@ T={b:np.eye(4) for b in bones}
 def app(m,*pat):
     for b in bones:
         if any(re.fullmatch(q,b) for q in pat): T[b]=m@T[b]
+HF={}
 pose=json.loads(sys.argv[4]) if len(sys.argv)>4 else {}
 for s,sg in (('L',1),('R',-1)):
     c='l' if s=='L' else 'r'
@@ -96,12 +97,19 @@ for s,sg in (('L',1),('R',-1)):
     def raxis(a,ang):
         a=a/np.linalg.norm(a);K=np.array([[0,-a[2],a[1]],[a[2],0,-a[0]],[-a[1],a[0],0]]);t=np.radians(ang)
         return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*K@K
-    curl=p.get('curl',68)
-    for f in range(1,6):
-        d=jf(f,2)-jf(f,1); axis=-across*1.0 if f>1 else -(along*.6+across*.4)
-        for k in (3,2,1):
-            pat=[f'finger{f}-{q}\\.{s}' for q in range(k,4)]
-            app(M(raxis(axis,sg*curl*(1 if f>1 else .45)),jf(f,k)),*pat)
+    # a fist: every finger folds towards the palm round its own axis, the thumb lies across the front of them
+    n_=pn*np.sign((jf(1,3)-jf(2,1))@pn)                   # out of the palm: the side the thumb is on
+    a_=along-(along@n_)*n_; a_/=np.linalg.norm(a_); p_=across-(across@n_)*n_-(across@a_)*a_; p_/=np.linalg.norm(p_)   # to the fingertips, to the little finger
+    for f in range(2,6):
+        d=jf(f,2)-jf(f,1); axis=np.cross(d,n_)
+        for k in (3,2,1): app(M(raxis(axis,p.get('curl',(66,84,52))[k-1]),jf(f,k)),*[f'finger{f}-{q}\\.{s}' for q in range(k,4)])
+    tips=[jf(1,1),jf(1,2),jf(1,3),2*jf(1,3)-jf(1,2)]; at=tips[0]; tw_=0
+    for k,(ka,kn_,kp) in enumerate(p.get('thumb',((.80,.60,-.05),(.55,.62,.55),(.10,-.05,1.)))):
+        d=tips[k+1]-tips[k]; t=ka*a_+kn_*n_+kp*p_; t/=np.linalg.norm(t); ax_=np.cross(d/np.linalg.norm(d),t)
+        r=raxis(ax_,np.degrees(np.arctan2(np.linalg.norm(ax_),d@t/np.linalg.norm(d)))); m=np.eye(4);m[:3,:3]=r;m[:3,3]=at-r@tips[k]; T[f'finger1-{k+1}.{s}']=m; at=at+r@d
+    HF[s]=dict(j=jf(3,1),ax=[a_,n_,p_],c=[jf(f,k) for f in (3,4) for k in (1,2,3)],b=[f'finger{f}-{max(k-1,1)}.{s}' for f in (3,4) for k in (1,2,3)])
+    tw=p.get('pron',0); fax=joint(c+'-hand',P)-joint(c+'-elbow',P)
+    app(M(raxis(fax,sg*tw),joint(c+'-hand',P)),*hand); app(M(raxis(fax,sg*tw*.5),joint(c+'-hand',P)),f'lowerarm02\\.{s}')
     app(M(rot('x',p['elbx'])@rot('y',sg*p['elby'])@rot('z',sg*p['elbz']),joint(c+'-elbow',P)),*fo)
     app(M(rot('x',p['armx'])@rot('z',sg*p['armz']),joint(c+'-shoulder',P)),*up)
     ARMP=joint(c+'-clavicle',P)
@@ -119,7 +127,7 @@ def carry(deg,out):
         d[:,0]+=sg*out*np.clip(ws('upperarm..','lowerarm..','wrist','finger.*','metacarpal.*','shoulder01')+.0,0,1)*(np.sign(P[:,0])==sg)
     return d
 morph={k:[np.einsum('nij,nj->ni',A[:,:3,:3],d) for d in l] for k,l in morph.items()}
-for st,(dg,ou) in enumerate(((2,.05),(5,.14),(9,.26))): morph['back'][st]=morph['back'][st]+carry(dg,ou)
+for st,(dg,ou) in enumerate(((2,.05),(5,.14),(9,.26))): morph['upperback'][st]=morph['upperback'][st]+carry(dg,ou)
 # skeleton for movement: 21 bone groups, joints and the pose matrices of the baked pose
 GR=[('pel','root|pelvis.*|spine05'),('spi','spine04|spine03'),('che','spine02|spine01|breast.*'),('nec','neck0.'),('hea','head|jaw|eye.*|lev.*|ocu.*|orb.*|oris.*|ris.*|temp.*|spec.*|tong.*')]
 for s_ in 'LR':
@@ -136,7 +144,11 @@ for n_ in ('pelvis','spine-4','spine-3','spine-2','spine-1','neck','head'):
 for s_ in 'LR':
     c=s_.lower()
     for n_,g in (('clavicle','cla'),('shoulder','sho'),('shoulder','uar'),('elbow','far'),('hand','han'),('upper-leg','thi'),('knee','shi'),('ankle','foo')): RJ[g+s_]=jp(c+'-'+n_,g+s_).tolist()
-json.dump(dict(names=[a for a,_ in GR],T=[t[:3].tolist() for t in RT],J=RJ),open(OUT.replace('.npz','.rig.json'),'w'));np.save(OUT.replace('.npz','.rw.npy'),np.array(RW).T[BODY])
+# the fists: directions (to the fingertips, out of the palm, to the little finger) and the middle of the grip, in the baked pose
+def fist(s_):
+    h=HF[s_]; m=T['wrist.'+s_]; c=np.mean([(T[b_]@np.r_[q_,1])[:3] for q_,b_ in zip(h['c'],h['b'])],0)
+    return dict(zip('anp',[np.round(m[:3,:3]@v,4).tolist() for v in h['ax']]))|dict(g=np.round(c-m[:3,:3]@h['ax'][0]*.17-m[:3,:3]@h['ax'][1]*.20,4).tolist())
+json.dump(dict(fist={s_:fist(s_) for s_ in 'LR'},names=[a for a,_ in GR],T=[t[:3].tolist() for t in RT],J=RJ),open(OUT.replace('.npz','.rig.json'),'w'));np.save(OUT.replace('.npz','.rw.npy'),np.array(RW).T[BODY])
 np.savez_compressed(OUT,body=BODY,posed=posed,rest=P,**{f'm_{k}':np.array(l,dtype=np.float32) for k,l in morph.items()},**{f'r_{k}':v for k,v in R.items()},
  al=al,ft=ft,ct=ct,lt=lt,hipy=hip[1],shy=sh[1],neck=neck,head=ws('head','jaw','eye','lev.*','ocu.*','orb.*','oris.*','ris.*','temp.*','spec.*','tong.*'),
  jhand=np.array([joint('l-hand',P)]), knuck=np.arange(1), hand=ws('wrist','finger.*','metacarpal.*'),foot=ws('foot','toe.*'),arm=arm,fore=fore,leg=leg,calf=calf,trunk=trunk,front=front)

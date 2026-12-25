@@ -63,8 +63,8 @@ Everything is plain JavaScript, no libraries, no build step. Files are in `rules
       goal:{type, name:'Grinding', need:3, max:4, done:2, left:1, met:false, possible:true},
       days:[7 x Day],
       trained:{chest:1, ...},      // how many days each area was trained, not capped at 3
-      levels:{chest:1, back:1, core:0, shoulders:1, arms:2, forearms:0, legs:0, calves:0},   // muscle stages 0 to 3
-      muscles:{chest:{times, sets, helped, reps, kg, top:{title,kg,reps} | null, days:[1,3]}, ...},   // helped: sets where it only assisted
+      levels:{chest:1, shoulders:1, biceps:2, triceps:1, forearms:0, core:0, upperback:1, lowerback:0, glutes:0, quads:0, hamstrings:0, calves:0},   // muscle stages 0 to 3
+      muscles:{chest:{times, sets, reps, kg, top:{title,kg,reps} | null, days:[1,3]}, ...},
       workouts:[WorkoutSummary], prs:[PR],
       tooLate:[WorkoutSummary],    // forgotten workouts logged on day 7 or later: they do not count
       quests:[Quest x3], secret:Quest,   // quest = the first unfinished one of the three, only for older code
@@ -97,9 +97,9 @@ How a week ends:
 
 ### WorkoutSummary, Turn, PR
 
-    {id, title:'Push', start:'2026-12-21T17:00:00Z', day:1, minutes:62, sets:18, reps:160, kg:7420, muscles:['chest','shoulders','arms'], late:false, prs:1,
+    {id, title:'Push', start:'2026-12-21T17:00:00Z', day:1, minutes:62, sets:18, reps:160, kg:7420, muscles:['chest','shoulders','triceps'], late:false, prs:1,
      exercises:[{title, sets, kg, reps, seconds, meters, volume, text:'80 kg x 8', muscles:['chest'], pr:null | {kind, text:'82.5 kg x 6'}}]}
-                                            // kg, reps and text: the best set. volume: kilos lifted in all sets. muscles: areas it trains directly
+                                            // kg, reps and text: the best set. volume: kilos lifted in all sets. muscles: the one its main muscle belongs to, none for cardio, full body and other
     Turn: {day:1, date, title:'Push', kg:7420, sets:18, prs:1, exercises:[the same exercises]}   // two workouts on one day are one turn, so turns.length is goal.done
     {workout:id, day:1, exercise:'Bench Press (Barbell)', kind:'weight' | 'strength' | 'reps' | 'time' | 'distance' | 'help', text:'100 kg x 5', kg, reps, seconds, meters, before:{kg, reps, seconds, meters}, late:false, counts:true}
 
@@ -129,7 +129,7 @@ A list of `{kind, ...}`, in the order to show it: `day` {day}, `late` {workout},
 The order inside a list: what happened first comes first.
 
 ## Fixed lists
-- `Rules.CLASSES` elf, knight, pirate. `Rules.MUSCLES` the 8 areas above. `Rules.TYPES` names and counts of the week types.
+- `Rules.CLASSES` elf, knight, pirate. `Rules.MUSCLES` the 12 muscle groups above, `Rules.NAMES` their names in lower case, `Rules.AREA` which of Hevy's groups belongs to which. Only an exercise's main muscle counts, once a day. Weeks saved with the 8 areas of before 25 December are rewritten when the save is read. `Rules.TYPES` names and counts of the week types.
 - `Rules.BOSSES`: `{id, name, cls}`. Pass `bosses:[ids]` to `Rules.create` with the ones that are drawn; only those get picked.
   - knight: dumbbell-ogre, deadlifter, count-repula, dragon-flye, sir-skipsalot, skull-crusher
   - elf: bearbell, abracadabs, treeceps, calf-raiser, hamstringer, wyrm-up

@@ -20,12 +20,12 @@ const FIRST={'Bench Press (Barbell)':80,'Incline Bench Press (Dumbbell)':28,'Ove
 const PLAN={
   push:['Push',['Bench Press (Barbell)','Overhead Press (Barbell)','Incline Bench Press (Dumbbell)','Lateral Raise (Dumbbell)','Triceps Pushdown']],
   pull:['Pull',['Deadlift (Barbell)','Pull Up','Bent Over Row (Barbell)','Bicep Curl (Barbell)','Hammer Curl (Dumbbell)']],
-  legs:['Legs',['Squat (Barbell)','Romanian Deadlift (Barbell)','Leg Press (Machine)','Standing Calf Raise']],
-  upper:['Upper body',['Bench Press (Barbell)','Bent Over Row (Barbell)','Overhead Press (Barbell)','Lat Pulldown (Cable)','Bicep Curl (Barbell)']],
+  legs:['Legs',['Squat (Barbell)','Romanian Deadlift (Barbell)','Hip Thrust','Standing Calf Raise']],
+  upper:['Upper body',['Bench Press (Barbell)','Bent Over Row (Barbell)','Overhead Press (Barbell)','Bicep Curl (Barbell)','Triceps Pushdown']],
   lower:['Lower body',['Squat (Barbell)','Romanian Deadlift (Barbell)','Standing Calf Raise','Hanging Leg Raise','Plank']],
   full:['Full body',['Squat (Barbell)','Bench Press (Barbell)','Bent Over Row (Barbell)','Overhead Press (Barbell)','Plank']],
   cardio:['Cardio',['Treadmill']]};
-const NEW=['Goblet Squat','Kettlebell Swing','Skullcrusher (Dumbbell)','Hip Thrust'];
+const NEW=['Goblet Squat','Kettlebell Swing','Skullcrusher (Dumbbell)','Leg Press (Machine)'];
 // the moment of a date and an hour on the clock of a time zone
 function at(date,hour,tz){const u=Date.parse(date+'T00:00:00Z')+hour*36e5,f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
   const off=t=>{const p=Object.fromEntries(f.formatToParts(t).map(x=>[x.type,+x.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-t;};return u-off(u-off(u));}
@@ -64,7 +64,7 @@ function source({now=()=>new Date(),preset='player',tz=zone(),key=null,data=null
     init();const q=quest?.id;
     if(q==='record'||q==='records')pr=Math.max(+pr,quest.need);if(q==='rep'||q==='reps')rep=Math.max(+rep,quest.need);if(q==='sets'||q==='long'||q==='heavy')extra=Math.max(extra,q==='heavy'?4:2);
     if(q==='fresh')fresh=true;if(q==='legs')kind='legs';if(q==='core')kind='lower';if(q==='areas')kind=quest.have<3?'lower':['upper','lower','pull'][nr%3];
-    if(q==='forgotten')kind=/chest/.test(quest.text)?'push':/back|forearms|arms/.test(quest.text)?'pull':/abs/.test(quest.text)?'lower':/shoulders/.test(quest.text)?'push':'legs';
+    if(q==='forgotten')kind=/chest|shoulders|triceps/.test(quest.text)?'push':/back|forearms|biceps/.test(quest.text)?'pull':/abs/.test(quest.text)?'lower':'legs';
     if(!PLAN[kind])throw new Error('unknown kind: '+kind);
     const R=rules(),saved=Math.max(+(when||now()),lastMade+1),today=R.dateIn(saved,tz),names=[...PLAN[kind][1]];lastMade=saved;
     if(fresh){const n=NEW.find(x=>!sets(x).length);if(n)names.push(n);}

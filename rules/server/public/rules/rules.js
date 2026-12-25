@@ -5,7 +5,7 @@
 (function(root){
 'use strict';
 const HOUR=36e5,GRACE=6*HOUR;               // saved up to 6 hours after its end = logged in time, also across midnight
-const CLASSES=['elf','knight','pirate'],MUSCLES=['chest','back','core','shoulders','arms','forearms','legs','calves'];
+const CLASSES=['elf','knight','pirate'],MUSCLES=['chest','shoulders','biceps','triceps','forearms','core','upperback','lowerback','glutes','quads','hamstrings','calves'];
 const SLOTS=['head','shorts','shoes','extra'];
 const TYPES={chill:{name:'Chill',need:1,max:2},grinding:{name:'Grinding',need:3,max:4},beast:{name:'Beast mode',need:5,max:7}};
 const B=(cls,...l)=>l.map(([id,name])=>({id,name,cls}));
@@ -13,11 +13,11 @@ const BOSSES=[
   ...B('knight',['dumbbell-ogre','Dumbbell Ogre'],['deadlifter','The Deadlifter'],['sir-skipsalot','Sir Skipsalot'],['count-repula','Count Repula'],['dragon-flye','Dragon Flye'],['skull-crusher','Skull Crusher']),
   ...B('elf',['bearbell','Bearbell'],['abracadabs','Abracadabs'],['treeceps','Treeceps'],['calf-raiser','The Calf Raiser'],['hamstringer','The Hamstringer'],['wyrm-up','Wyrm-Up']),
   ...B('pirate',['kraken-a-sweat','Kraken a Sweat'],['captain-peg-day','Captain Peg Day'],['hammerhead-curl','Hammerhead Curl'],['crabs-of-steel','Crabs of Steel'],['rest-day-siren','The Rest Day Siren'],['moby-thicc','Moby Thicc'])];
-// Hevy's muscle groups -> the 8 areas of the body. A full body exercise only helps each of its areas. Cardio and "other" build none.
-const AREA={chest:'chest',lats:'back',upper_back:'back',lower_back:'back',traps:'back',neck:'back',abdominals:'core',shoulders:'shoulders',biceps:'arms',triceps:'arms',forearms:'forearms',
-  quadriceps:'legs',hamstrings:'legs',glutes:'legs',abductors:'legs',adductors:'legs',calves:'calves'};
-const FULL=['chest','back','shoulders','arms','core','legs'],HELP=4; // an area also counts as trained when it helped in 4 sets
-const AREANAME={chest:'chest',back:'back',core:'abs',shoulders:'shoulders',arms:'arms',forearms:'forearms',legs:'legs',calves:'calves'};
+// Hevy's muscle groups -> the 12 of the body. Only the main muscle of an exercise counts, never the ones that help. Cardio, full body and "other" build none.
+const AREA={chest:'chest',shoulders:'shoulders',neck:'shoulders',biceps:'biceps',triceps:'triceps',forearms:'forearms',abdominals:'core',lats:'upperback',upper_back:'upperback',traps:'upperback',lower_back:'lowerback',
+  glutes:'glutes',abductors:'glutes',quadriceps:'quads',adductors:'quads',hamstrings:'hamstrings',calves:'calves'};
+const AREANAME={chest:'chest',shoulders:'shoulders',biceps:'biceps',triceps:'triceps',forearms:'forearms',core:'abs',upperback:'upper back',lowerback:'lower back',glutes:'glutes',quads:'quads',hamstrings:'hamstrings',calves:'calves'};
+const LEGS=['glutes','quads','hamstrings','calves'];
 
 /* ---------- small tools ---------- */
 const fail=(code,text)=>{const e=new Error(text||code);e.code=code;throw e;};
@@ -60,16 +60,15 @@ function read(w,T){
     const sets=(x.sets||[]).filter(s=>s.type!=='warmup').map(s=>({kg:num(s.weight_kg),reps:num(s.reps),seconds:num(s.duration_seconds),meters:num(s.distance_meters)})).filter(s=>s.reps||s.seconds||s.meters||s.kg);
     if(!sets.length)continue;const id=x.exercise_template_id||x.title,t=T[id];
     if(by.has(id))by.get(id).sets.push(...sets);
-    else by.set(id,{id,title:plain(x.title,'')||plain(t?.title,'Exercise'),sets,type:t?.type,first:t?.primary_muscle_group,more:t?.secondary_muscle_groups||[]});
+    else by.set(id,{id,title:plain(x.title,'')||plain(t?.title,'Exercise'),sets,type:t?.type,first:t?.primary_muscle_group});
   }
   const ex=[...by.values()];if(!ex.length)return null;
-  const own=zeros(),help=zeros();
-  for(const x of ex){x.kind=kindOf(x.type,x.sets);const n=x.sets.length,a=AREA[x.first];x.areas=a?[a]:[];if(a)own[a]+=n;
-    const h=new Set((x.first==='full_body'?FULL:[]).concat(x.more.flatMap(m=>m==='full_body'?FULL:AREA[m]?[AREA[m]]:[])));h.delete(a);for(const m of h)help[m]+=n;x.helps=[...h];
+  const own=zeros();
+  for(const x of ex){x.kind=kindOf(x.type,x.sets);const a=AREA[x.first];x.areas=a?[a]:[];if(a)own[a]+=x.sets.length;
     x.volume=x.kind==='help'?0:sum(x.sets,s=>s.kg*s.reps);x.best=best(x);}
-  return{id:String(w.id),title:plain(w.title,'Workout'),start,end,created,ex,own,help,sets:sum(ex,x=>x.sets.length),reps:sum(ex,x=>sum(x.sets,s=>s.reps)),kg:sum(ex,x=>x.volume)};
+  return{id:String(w.id),title:plain(w.title,'Workout'),start,end,created,ex,own,sets:sum(ex,x=>x.sets.length),reps:sum(ex,x=>sum(x.sets,s=>s.reps)),kg:sum(ex,x=>x.volume)};
 }
-const trainedBy=(own,help)=>MUSCLES.filter(m=>own[m]>0||help[m]>=HELP);
+const trainedBy=own=>MUSCLES.filter(m=>own[m]>0);
 function best(x){const k=x.kind,by=k==='lift'?s=>s.kg*1e6+s.reps:k==='help'?s=>-s.kg*1e6+s.reps:k==='reps'?s=>s.kg*1e6+s.reps:k==='time'?s=>s.seconds:k==='distance'?s=>s.meters:k==='hold'?s=>s.kg*1e6+s.seconds:s=>s.kg*1e6+s.meters;
   return x.sets.reduce((a,b)=>by(b)>by(a)?b:a);}
 
@@ -126,9 +125,9 @@ const target=c=>{const o=c.before.filter(w=>w.kg).slice(-5);return Math.ceil(sum
 const Q={
   record:{title:'Break a record',text:()=>'Set a PR on any exercise this week.',need:()=>1,have:c=>sum(c.W,w=>w.prs.length),old:3},
   rep:{title:'One more rep',text:()=>'Do one more rep than last time on any exercise, with the same weight or more.',need:()=>1,have:c=>sum(c.W,w=>w.more.length),old:3},
-  legs:{title:'Never skip leg day',text:c=>c.type==='chill'?'Train your legs once this week.':'Train your legs on two days this week.',need:c=>c.type==='chill'?1:2,have:c=>c.areas.legs},
+  legs:{title:'Never skip leg day',text:c=>c.type==='chill'?'Train your legs once this week.':'Train your legs on two days this week.',need:c=>c.type==='chill'?1:2,have:c=>new Set(c.W.filter(w=>w.muscles.some(m=>LEGS.includes(m))).map(w=>w.date)).size},
   core:{title:'Guard your middle',text:c=>c.type==='chill'?'Train your abs once this week.':'Train your abs on two days this week.',need:c=>c.type==='chill'?1:2,have:c=>c.areas.core},
-  areas:{title:'Train it all',text:c=>`Train ${Q.areas.need(c)} of your 8 muscle groups this week.`,need:c=>({chill:4,grinding:6,beast:7})[c.type],have:c=>MUSCLES.filter(m=>c.areas[m]).length},
+  areas:{title:'Train it all',text:c=>`Train ${Q.areas.need(c)} of your ${MUSCLES.length} muscle groups this week.`,need:c=>({chill:5,grinding:7,beast:9})[c.type],have:c=>MUSCLES.filter(m=>c.areas[m]).length},
   sets:{title:'Long haul',text:()=>'Do 16 sets in one workout. Warm-up sets do not count.',need:()=>16,have:c=>Math.max(0,...c.W.map(w=>w.sets))},
   fresh:{title:'New trick',text:()=>'Do an exercise you have never logged before.',need:()=>1,have:c=>sum(c.W,w=>w.fresh.length),old:5},
   heavy:{title:'Heavy load',text:c=>`Lift ${total(target(c),c.unit)} in one workout, 10% more than your usual.`,need:()=>1,have:c=>c.W.filter(w=>w.kg>=target(c)).length,old:5}};
@@ -170,24 +169,22 @@ function buildWeek(week,H,now,unit){
   for(const w0 of H){
     const date=dateIn(w0.start,tz);if(date<week.start)before.push(w0);if(date<week.start||date>end)continue;
     const saved=dateIn(w0.created,tz),late=saved>date&&w0.created-w0.end>GRACE;
-    const w={...w0,date,day:between(week.start,date)+1,late,muscles:trainedBy(w0.own,w0.help)};
+    const w={...w0,date,day:between(week.start,date)+1,late,muscles:trainedBy(w0.own)};
     (late&&saved>lastLate?tooLate:mine).push(w);
   }
   const intime=mine.filter(w=>!w.late),show=[...mine].sort((a,b)=>a.start-b.start);
-  const muscles=Object.fromEntries(MUSCLES.map(m=>[m,{times:0,sets:0,helped:0,reps:0,kg:0,top:null,days:[]}]));
+  const muscles=Object.fromEntries(MUSCLES.map(m=>[m,{times:0,sets:0,reps:0,kg:0,top:null,days:[]}]));
   let trained=zeros(),room=7-TYPES[week.type].need-week.rests.filter(d=>!show.some(w=>w.date===d)).length;
-  const cap=t=>week.force?.levels?{...zeros(),...week.force.levels}:Object.fromEntries(MUSCLES.map(m=>[m,Math.min(3,t[m])]));
+  const cap=t=>week.force?.levels?Object.fromEntries(MUSCLES.map(m=>[m,week.force.levels[m]||0])):Object.fromEntries(MUSCLES.map(m=>[m,Math.min(3,t[m])]));
   const days=Array.from({length:7},(_,i)=>{
     const d=i+1,date=addDays(week.start,i),L=show.filter(w=>w.day===d),pressed=week.rests.includes(date);
-    if(L.length){const own=zeros(),help=zeros();for(const w of L)for(const m of MUSCLES){own[m]+=w.own[m];help[m]+=w.help[m];}
-      trained={...trained};for(const m of trainedBy(own,help)){trained[m]++;muscles[m].times++;muscles[m].days.push(d);}}
+    if(L.length){const own=zeros();for(const w of L)for(const m of MUSCLES)own[m]+=w.own[m];
+      trained={...trained};for(const m of trainedBy(own)){trained[m]++;muscles[m].times++;muscles[m].days.push(d);}}
     // the goal leaves room for some rest days (4 when grinding). Empty days are rest days as long as there is room, after that they are missed
     const gone=date<today&&!!week.had?.includes(date),status=L.length?'trained':date>today?'future':gone?'missed':pressed?'rest':date===today?'open':room>0?'rest':'missed';if(status==='rest'&&!pressed)room--;
     return{day:d,date,status,auto:status==='rest'&&!pressed,scene:d<7&&status==='rest'?restScene(week.cls,d):`${week.cls}-day${d}`,workouts:L.map(w=>w.id),late:L.some(w=>w.late),levels:cap(trained)};
   });
-  for(const w of show)for(const x of w.ex){
-    for(const m of x.areas){const t=muscles[m];t.sets+=x.sets.length;t.reps+=sum(x.sets,s=>s.reps);t.kg+=x.volume;if(x.kind==='lift'&&(!t.top||x.best.kg>t.top.kg||(x.best.kg===t.top.kg&&x.best.reps>t.top.reps)))t.top={title:x.title,kg:x.best.kg,reps:x.best.reps};}
-    for(const m of x.helps)muscles[m].helped+=x.sets.length;}
+  for(const w of show)for(const x of w.ex)for(const m of x.areas){const t=muscles[m];t.sets+=x.sets.length;t.reps+=sum(x.sets,s=>s.reps);t.kg+=x.volume;if(x.kind==='lift'&&(!t.top||x.best.kg>t.top.kg||(x.best.kg===t.top.kg&&x.best.reps>t.top.reps)))t.top={title:x.title,kg:x.best.kg,reps:x.best.reps};}
   for(const m of MUSCLES)muscles[m].kg=Math.round(muscles[m].kg);
   const say=(k,s)=>k==='time'||!s.kg&&!s.reps&&!s.meters?clock(s.seconds):k==='distance'?far(s.meters,unit):k==='help'?`${weight(s.kg,unit)} help x ${s.reps}`:k==='reps'&&!s.kg?`${s.reps} reps`:s.reps?`${weight(s.kg,unit)} x ${s.reps}`:s.seconds?`${weight(s.kg,unit)}, ${clock(s.seconds)}`:`${weight(s.kg,unit)}, ${Math.round(s.meters)} m`;
   const prs=show.flatMap(w=>w.prs.map(p=>({workout:w.id,day:w.day,exercise:p.x.title,kind:p.kind,text:say(p.kind,p.set),...p.set,before:{...p.before},late:w.late,counts:!w.late})));
@@ -207,6 +204,24 @@ function buildWeek(week,H,now,unit){
     fight:{ready:!F&&(ended||day===7&&days[6].status!=='open'),outcome:F?F.outcome:null,expected:win?'won':'lost',bossLeft:win?0:Math.max(.1,Math.round((1-goal.done/goal.need)*100)/100)},earned:[]};
 }
 const clock=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+
+/* ---------- weeks finished before the body had 12 muscle groups ----------
+   They kept back, arms and legs as one group each. The exercises say which muscle it was: Hevy's own answer if the exercise is
+   still among the workouts, else the name. Everything about muscles in the week is then counted again */
+const SPLIT={arms:[/tricep|skull|dip|kickback|push ?down|jm press|close grip/i,'triceps','biceps'],back:[/deadlift|hyperext|back extension|good ?morning|superman|rack pull/i,'lowerback','upperback'],
+  legs:[/romanian|stiff|leg curl|hamstring|nordic|glute.ham/i,'hamstrings',/glute|hip|abduct|kickback|bridge|swing/i,'glutes','quads']};
+const older=w=>!!w?.levels&&['arms','back','legs'].some(m=>m in w.levels);
+function to12(w,H){
+  const known=new Map();for(const h of H)for(const x of h.ex)known.set(x.title,x.areas);
+  const area=(title,m)=>{const s=SPLIT[m];if(!s)return MUSCLES.includes(m)?m:null;for(let i=0;i<s.length-1;i+=2)if(s[i].test(title))return s[i+1];return s[s.length-1];};
+  const one=e=>({...e,muscles:known.get(e.title)||(e.muscles||[]).map(m=>area(e.title,m)).filter(Boolean)}),W=(w.workouts||[]).map(x=>{const E=(x.exercises||[]).map(one);return{...x,exercises:E,muscles:MUSCLES.filter(m=>E.some(e=>e.muscles.includes(m)))};});
+  const muscles=Object.fromEntries(MUSCLES.map(m=>[m,{times:0,sets:0,reps:0,kg:0,top:null,days:[]}]));
+  for(const x of W)for(const e of x.exercises)for(const m of e.muscles){const t=muscles[m];t.sets+=e.sets||0;t.kg+=e.volume||0;if(!t.days.includes(x.day))t.days.push(x.day);if(e.kg&&e.reps&&(!t.top||e.kg>t.top.kg))t.top={title:e.title,kg:e.kg,reps:e.reps};}
+  for(const t of Object.values(muscles)){t.days.sort();t.times=t.days.length;}
+  const upto=d=>Object.fromEntries(MUSCLES.map(m=>[m,Math.min(3,muscles[m].days.filter(x=>x<=d).length)]));
+  const trained=Object.fromEntries(MUSCLES.map(m=>[m,muscles[m].times]));
+  return{...w,workouts:W,muscles,trained,levels:upto(7),days:(w.days||[]).map(d=>({...d,levels:upto(d.day)})),turns:w.turns?.map(t=>({...t,exercises:(t.exercises||[]).map(one)}))};
+}
 
 /* ---------- counting for achievements ---------- */
 function count(weeks){ // finished weeks and, last, the running one
@@ -236,7 +251,10 @@ function create(opt){
     if(text){let s=null;try{s=JSON.parse(text);}catch{}
       if(s&&s.v>1)fail('newer-save','This save was made by a newer version of the game.');
       if(s&&s.v===1&&Array.isArray(s.past))save={...blank(),...s,past:s.past.map(w=>({quests:[w.quest],prizes:{titles:[],poses:[]},...picked(null),...w}))};else await store.write(text,(user?.id||'')+'-broken');}
-    turn++;if(given)keep();remember();return state();
+    const was=save.past.some(older)||older(save.week?.fought?.snap),H=was&&data?history(data,T()):[];
+    if(was){save.past=save.past.map(w=>older(w)?to12(w,H):w);const f=save.week?.fought;if(older(f?.snap))f.snap=to12(f.snap,H);}
+    turn++;if(save.seen&&older(save.seen)){const w=view().week;if(w&&save.week)save.seen.levels={...w.levels};} // what grew under the old groups is no news
+    if(given||was)keep();remember();return state();
   }
   // which days of the running week have held a workout, kept in the save so that a deletion in Hevy can be told from a rest day
   function remember(){if(!save.week||save.week.fought||!data||problem)return;const{week}=view(),w=save.week;if(!week||!w||w.fought)return;
@@ -343,6 +361,6 @@ function create(opt){
     reset(){save=blank();keep();return state();},
     export:()=>JSON.stringify(save),saved:()=>writing};
 }
-const api={create,CLASSES,MUSCLES,TYPES,BOSSES,AREA,QUESTS:{first:Q,secret:S},POSES,TITLES,RARE,weight,dateIn,addDays,between,browserStore,history,buildWeek,count,blank};
+const api={create,CLASSES,MUSCLES,NAMES:AREANAME,TYPES,BOSSES,AREA,QUESTS:{first:Q,secret:S},POSES,TITLES,RARE,weight,dateIn,addDays,between,browserStore,history,buildWeek,count,blank};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Rules=api;
 })(typeof window!=='undefined'?window:globalThis);

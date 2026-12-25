@@ -3,10 +3,10 @@
    A workout arrives by itself from Hevy: a slab crosses the screen, then the hero flexes everything that grew.
    Day 7 shows the boss. Contract: game/SCREENS.md. Uses Big, DayArt and DayPoses from this folder. */
 (window.SwoleScreens=window.SwoleScreens||{}).day={async open(root,game,params){
-const F=Frames,A=DayArt,R=A.R,rules=game.rules,ALL=PixelChar.MUSCLES,TURN=DayPoses.TURN,now=()=>performance.now();
+const F=Frames,A=DayArt,R=A.R,rules=game.rules,NAMES=window.Rules.NAMES,ALL=PixelChar.MUSCLES,TURN=DayPoses.TURN,now=()=>performance.now();
 let S=rules.state(),w=S.week;if(!w){game.go('home');return()=>{};}
 const cls=w.cls,T=F.WORLD[cls],KEY=T.key,CREAM=['#fffbe8','#fff0c0','#fcd890'],PALE=['#fffbe8','#fff0c0'],TILT=-7;
-const NAME=m=>m[0].toUpperCase()+m.slice(1),many=(n,t)=>`${n} ${t}${n===1?'':'s'}`,STAGE=['Untrained','Buff','Extremely buff','Absurdly buff'],short=t=>t.replace(/ \(.*\)/,'');
+const NAME=m=>NAMES[m][0].toUpperCase()+NAMES[m].slice(1),many=(n,t)=>`${n} ${t}${n===1?'':'s'}`,STAGE=['Untrained','Buff','Extremely buff','Absurdly buff'],short=t=>t.replace(/ \(.*\)/,'');
 const kg=n=>`${Math.round(S.unit==='lbs'?n*2.20462:n).toLocaleString('en-US')} ${S.unit==='lbs'?'lbs':'kg'}`,prize=r=>{const q=Outfit.reward(r);return q.name+(r.startsWith('scheme')?' colors':'');};
 const boss=()=>/^(The|Sir|Count|Captain|Moby|Abracadabs|Bearbell|Kraken|Wyrm)/.test(w.boss.name)?w.boss.name:'the '+w.boss.name;
 const letters=()=>document.fonts.check('900 20px GrenzeBig','a')&&[...document.fonts].some(f=>f.family.replace(/"/g,'')==='GrenzeBig')?0:new FontFace('GrenzeBig',`url(${game.url('grenze-900.woff2')})`,{weight:'900'}).load().then(f=>{document.fonts.add(f);}).catch(e=>console.warn(e));
@@ -58,7 +58,7 @@ const flexes=(m,g)=>{const l=levels(),[a,b]=g||[l[m],l[m]];return Array.from({le
 const growing=ms=>ms<420?0:ms<560?1:ms<900?2:3;
 const quiet=()=>{queue.length=0;cur=null;ui.busy=false;};
 function step(){const t=now();if(cur){if(cur.big&&t-cur.at>1650||cur.show&&(!cur.show.length||stance())){cur=null;ui.busy=false;}}
-  if(!cur&&queue.length&&!st.pop&&sc&&(stance()||look(idle(0)))){cur=queue.shift();cur.at=t;ui.busy=true;if(cur.big){ui.say(cur.big.join(' ')+': '+cur.small);game.sound?.(cur.sound);}else{cur.wait=t;cur.all=[...cur.show];cur.seen={};cur.beat=cur.show.length>4?1050:1500;}}}
+  if(!cur&&queue.length&&!st.pop&&sc&&(stance()||look(idle(0)))){cur=queue.shift();cur.at=t;ui.busy=true;if(cur.big){ui.say(cur.big.join(' ')+': '+cur.small);game.sound?.(cur.sound);}else{cur.wait=t;cur.all=[...cur.show];cur.seen={};cur.beat=cur.show.length>7?800:cur.show.length>4?1050:1500;}}}
 // the muscle being shown now, or null while its pictures are not there yet
 function showing(){if(!cur?.show?.length)return null;const t=now();for(;;){const m=cur.show[0];if(!m)return null;const L=flexes(m,cur.grew[m]);
     if(!cur.start){const all=L.map(a=>look(a)),end=all[L.length-1],n=t-cur.wait;if(all.every(Boolean)||end&&n>900){cur.start=t;game.sound?.('grow');}
@@ -69,20 +69,20 @@ function showing(){if(!cur?.show?.length)return null;const t=now();for(;;){const
 const say=(g,t,x,y,c)=>F.text(g,x,y,t,'text',c||T.text,T.field[2]),line=(t,c,h=17)=>({h,draw:(g,x,y)=>say(g,t,x,y+13,c)}),gap=h=>({h,draw(){}}),para=(t,W,c)=>ui.wrap(t,W).map(q=>line(q,c));
 const board=(id,label,f,o)=>({h:29,draw(g,x,y,W){F.board(g,cls,x,y,W,label,{...o,down:ui.down===id});},tap:[{id,label,x:0,y:0,h:25,f}]});
 const boards=L=>({h:29,draw(g,x,y,W){const n=(W-4)>>1;L.forEach((b,i)=>F.board(g,cls,x+i*(n+4),y,n,b[1],{down:ui.down===b[0]}));},tap:L.map((b,i)=>({id:b[0],label:b[1],half:i+1,x:0,y:0,h:25,f:b[2]}))});
-const tiles=L=>({h:30,draw(g,x,y,W){const s=Math.min(29,Math.floor((W-24)/Math.max(1,L.length-1)));L.forEach((m,i)=>g.drawImage(SMALL[m],x+i*s,y));}});
+const tiles=(L,W)=>{const most=Math.floor((W+1)/25),n=Math.min(most,L.length),step=Math.min(29,Math.floor((W-24)/Math.max(1,n-1)));return{h:Math.ceil(L.length/n)*28+2,draw(g,x,y){L.forEach((m,i)=>g.drawImage(SMALL[m],x+i%n*step,y+Math.floor(i/n)*28));}};};
 const steps=(n,of,fresh=99)=>({h:20,draw(g,x,y,W){const s=Math.floor((W-(of-1)*3)/of),G=A.GOLD;for(let i=0;i<of;i++){const on=i<n,k=on&&i>=fresh&&((ui.clock>>2)&1),X=x+i*(s+3);R(g,X,y+3,s,9,A.K);R(g,X+1,y+4,s-2,7,on?(k?G[3]:G[2]):T.field[1]);if(on){R(g,X+1,y+9,s-2,2,G[1]);R(g,X+1,y+4,s-2,1,G[3]);}}}});
 const exercise=(e,W)=>{const L=ui.wrap(short(e.title),W-(e.pr?18:0)),u=`${many(e.sets,'set')}${e.text?`, top ${e.text}`:''}`,D=ui.wrap(u,W);return{h:L.length*16+D.length*16+5,draw(g,x,y){L.forEach((t,i)=>say(g,t,x,y+13+i*16));D.forEach((t,i)=>say(g,t,x,y+13+(L.length+i)*16,T.soft));if(e.pr)Signs.draw(g,'trophy',x+W-11,y+2);}};};
 const count=()=>w.goal.done>w.goal.need?`${many(w.goal.done,'workout')}, goal met`:`${w.goal.done} of ${many(w.goal.need,'workout')}`;
 const goal=W=>[line(w.goal.name,T.metal[4]),steps(w.goal.done,Math.max(w.goal.need,Math.min(7,w.goal.done))),line(count(),T.soft,20)];
 const facts=(x,W)=>{const a=`${x.minutes} min, ${many(x.sets,'set')}`,b=kg(x.kg);return x.kg?F.width(a+', '+b,'text')>W?[a,b]:[a+', '+b]:[a];};
-const workout=(x,W,pic)=>[...ui.wrap(x.title,W).map(t=>line(t,T.metal[4])),...facts(x,W).map(t=>line(t,T.soft)),gap(4),...(pic&&x.muscles.length?[tiles(x.muscles)]:[]),...x.exercises.map(e=>exercise(e,W)),gap(5)];
+const workout=(x,W,pic)=>[...ui.wrap(x.title,W).map(t=>line(t,T.metal[4])),...facts(x,W).map(t=>line(t,T.soft)),gap(4),...(pic&&x.muscles.length?[tiles(x.muscles,W)]:[]),...x.exercises.map(e=>exercise(e,W)),gap(5)];
 const tomorrow=async()=>{if(busy)return;busy=true;await game.demo.nextDay();busy=false;game.go('day');};
 const nextDay=()=>board('next',w.day>=7?'Skip a day':'Next day',tomorrow,{dir:1});
 const presets=()=>{const K=[['push','Push'],['pull','Pull'],['legs','Legs'],['upper','Upper'],['lower','Lower'],['full','Full body']],tick=(id,t,on,f)=>({h:27,draw(g,x,y,W){F.row(g,cls,x,y,W,on,ui.down===id,24);say(g,t,x+22,y+16);R(g,x+6,y+7,11,11,T.metal[0]);R(g,x+7,y+8,9,9,T.field[2]);if(on)Signs.draw(g,'tick',x+7,y+7);},tap:[{id,label:t,on,x:0,y:0,h:24,f}]});
     return[...[0,2,4].map(i=>boards(K.slice(i,i+2).map(([id,t])=>['k-'+id,t,()=>train(id)]))),tick('pr','With a new PR',st.pr,()=>{st.pr=!st.pr;ui.refresh();}),...(w.day>1?[tick('late','Done yesterday',st.late,()=>{st.late=!st.late;ui.refresh();})]:[])];};
 function content(W){const k=st.pop;
   if(k==='muscle'){const m=st.muscle,l=levels()[m],b=before()[m],E=worked().flatMap(x=>x.exercises).filter(e=>e.muscles?.includes(m));return{title:NAME(m),rows:[line(STAGE[l],l>b?T.metal[4]:T.text),steps(l,3,b),...(E.length?E.map(e=>exercise(e,W)):[line(st.fed.includes(m)?'Trained today':'Not trained today',T.soft)])]};}
-  if(k==='today'){const L=ALL.filter(m=>!w.muscles?.[m]?.times);return{title:'Today',rows:[...para('Finish a workout in Hevy and it shows up here by itself.',W),...(L.length&&w.day>1&&!game.demo?[gap(6),...para('Not trained this week',W,T.metal[4]),gap(4),...(L.length>3?[tiles(L)]:L.map(m=>({h:34,draw(g,x,y){F.slot(g,cls,x,y,SMALL[m]);say(g,NAME(m),x+37,y+19);}})))]:[]),
+  if(k==='today'){const L=ALL.filter(m=>!w.muscles?.[m]?.times);return{title:'Today',rows:[...para('Finish a workout in Hevy and it shows up here by itself.',W),...(L.length&&w.day>1&&!game.demo?[gap(6),...para('Not trained this week',W,T.metal[4]),gap(4),...(L.length>3?[tiles(L,W)]:L.map(m=>({h:34,draw(g,x,y){F.slot(g,cls,x,y,SMALL[m]);say(g,NAME(m),x+37,y+19);}})))]:[]),
       ...(game.demo?[gap(8),line('Demo: pick a workout',T.metal[4],21),...presets(),nextDay()]:[])]};}
   if(k==='day'){const i=st.day,d=w.days[i],L=works(d),title='Day '+(i+1);
     if(d.status==='trained')return{title,rows:L.flatMap(x=>workout(x,W,true))};
@@ -98,7 +98,7 @@ async function train(kind){if(busy)return;busy=true;const o={pr:st.pr,...(st.lat
 function fresh(){S=rules.state();w=S.week;if(!w)return game.go('home');st.fed=fed();st.turn=0;hear();place();prepare();st.wish?.();ui.refresh();tell();}
 
 // ---- the window: low while the hero shows something, else in the middle. Long contents scroll
-function windowBox(){const W=ui.W,H=ui.H,low=st.pop==='muscle',bw=Math.min(W-14,196),inn=Math.min(W-38,172),tall=c=>c.rows.reduce((a,r)=>a+r.h,0),most=st.pop==='muscle'?Math.max(76,Math.round(H*.3)):H-104,wide=content(inn),rolls=tall(wide)>most,c=rolls?content(inn-8):wide,long=tall(c),h=rolls?most:long,bh=h+32,up=st.pop==='muscle'&&['legs','calves'].includes(st.muscle);
+function windowBox(){const W=ui.W,H=ui.H,low=st.pop==='muscle',bw=Math.min(W-14,196),inn=Math.min(W-38,172),tall=c=>c.rows.reduce((a,r)=>a+r.h,0),most=st.pop==='muscle'?Math.max(76,Math.round(H*.3)):H-104,wide=content(inn),rolls=tall(wide)>most,c=rolls?content(inn-8):wide,long=tall(c),h=rolls?most:long,bh=h+32,up=st.pop==='muscle'&&['glutes','quads','hamstrings','calves'].includes(st.muscle);
   const x=(W-bw)>>1,y=low?(up?58:H-bh-42):Math.round((H-bh)/2)+6;return{...c,x,y,w:bw,h:bh,in:inn-(rolls?8:0),ix:x+((bw-inn)>>1),iy:y+24,rolls,view:h,long};}
 function open(k,m){if(st.pop===k&&k!=='muscle')return close();quiet();st.pop=k;st.popAt=now();st.muscle=k==='muscle'?m:null;st.flexAt=0;ui.toTop();if(k==='muscle')want(flexes(m,gained(m)));ui.refresh();}
 function close(){st.pop=st.muscle=null;ui.refresh();}
@@ -112,8 +112,9 @@ const slabY=()=>ui.H-108,cramped=()=>ui.H<350; // on short phones the boss would
 function build(){const W=ui.W,H=ui.H,B=[],M=mode(),bw=Math.floor((W-34)/7)-3;
   w.days.forEach((d,i)=>B.push({id:'d'+(i+1),kind:'bar',i,x:8+i*(bw+3),y:9,w:i===6?bw+20:bw,bw,h:12,tight:true,label:i===6?'Day 7, the boss':`Day ${i+1}, ${{trained:'workout done',rest:'rest day',missed:'missed',open:'today',future:'not reached yet'}[d.status]}`,f(){if(i===w.day-1&&d.status==='open'&&i<6)return open('today');st.day=i;st.pop=null;open('day');}}));
   if(S.problem||S.saveProblem)B.push({id:'trouble',kind:'trouble',label:'Notice',x:tight()?14+F.width('Day '+w.day,'text'):8,y:M==='train'||tight()?34:56,w:15,h:14,f:()=>open('trouble')});
-  if(full()&&M==='trained'){const L=st.fed,end=game.demo?slabY()+6:floor()-10,y0=tight()?54:44,two=L.length>4||y0+(L.length-1)*52+50>end,s=two?32:40,gapY=two?Math.min(46,Math.floor((end-62-42)/Math.max(1,Math.ceil(L.length/2)-1))):52;
-    L.forEach((m,i)=>B.push({id:'m-'+m,kind:'muscle',m,s,x:two&&i%2?6:W-s-6,y:two?62+(i>>1)*gapY:y0+i*gapY,w:s,h:s,label:NAME(m)+', trained today',on:st.muscle===m,f:()=>st.muscle===m?close():open('muscle',m)}));}
+  if(full()&&M==='trained'){const L=st.fed,end=game.demo?slabY()+6:floor()-10,y0=tight()?54:44,two=L.length>4||y0+(L.length-1)*52+50>end,s=two?32:40,most=2*(Math.floor((end-62-42)/42)+1),shown=two&&L.length>most?L.slice(0,most-1):L,n=shown.length<L.length?most:L.length,gapY=two?Math.min(46,Math.floor((end-62-42)/Math.max(1,Math.ceil(n/2)-1))):52;
+    if(shown!==L)B.push({id:'more',kind:'more',n:L.length-shown.length,x:6,y:62+((most-1)>>1)*gapY,w:32,h:32,label:`${L.length-shown.length} more trained today`,f(){st.day=w.day-1;open('day');}}); // the rest is in the window of the day
+    shown.forEach((m,i)=>B.push({id:'m-'+m,kind:'muscle',m,s,x:two&&i%2?6:W-s-6,y:two?62+(i>>1)*gapY:y0+i*gapY,w:s,h:s,label:NAME(m)+', trained today',on:st.muscle===m,f:()=>st.muscle===m?close():open('muscle',m)}));}
   const slab=(id,label,f,o)=>B.push({id,kind:'slab',label,x:4,y:slabY(),w:W-8,h:60,f,...o});
   if(M==='train')slab('today',`Time to train, ${time()} left today`,()=>open('today'),{part:left().part,word:()=>time()+' left'});
   if(M==='fight')slab('fight','Fight the boss',()=>game.go('fight',{weekId:w.id}),{word:()=>cramped()?'Time to fight':'Fight'});
@@ -160,6 +161,7 @@ function tile(g,b){let t=1e9;if(cur?.big&&queue.some(q=>q.show)||queue[0]?.show&
   const s=b.s,x=b.x,y=b.y+(ui.down===b.id?1:0),G=A.GOLD,pop=t<160&&!game.calm?2:0,on=b.on||pop;R(g,x-pop,y-1-pop,s+pop*2,s+2+pop*2,A.K);R(g,x-1-pop,y-pop,s+2+pop*2,s+pop*2,A.K);R(g,x-pop,y-pop,s+pop*2,s+pop*2,on?G[3]:G[2]);R(g,x,y,s,1,G[3]);R(g,x,y,1,s,G[3]);R(g,x,y+s-1,s,1,G[1]);R(g,x+s-1,y,1,s,G[1]);R(g,x+2,y+2,s-4,s-4,A.K);R(g,x+3,y+3,s-6,s-6,T.tray[on?1:0]);R(g,x+3,y+3,s-6,2,T.field[2]);g.drawImage((s===40?LARGE:SMALL)[b.m],x+4,y+(s===40?5:4));
   const k=ui.clock%40;if(!game.calm&&k<20)for(let j=3;j<s-3;j++){const l=Math.max(3,k*4-14-(j>>1)),e=Math.min(s-3,k*4-9-(j>>1));if(e>l)R(g,x+l,y+j,e-l,1,'rgba(255,251,224,.5)');}
   const n=levels()[b.m],was=before()[b.m],p=Math.floor((s-2)/3);for(let i=0;i<3;i++){const X=x+1+i*p;R(g,X,y+s+2,p-1,6,A.K);R(g,X+1,y+s+3,p-3,4,i<n?(i>=was&&!game.calm&&((ui.clock>>2)&1)?G[3]:G[2]):'#3c3448');}}
+function more(g,b){if(cur||queue.length||st.pop)return;const y=b.y+(ui.down===b.id?1:0),G=A.GOLD;R(g,b.x,y-1,32,34,A.K);R(g,b.x-1,y,34,32,A.K);R(g,b.x,y,32,32,G[2]);R(g,b.x,y,32,1,G[3]);R(g,b.x,y+31,32,1,G[1]);R(g,b.x+2,y+2,28,28,A.K);R(g,b.x+3,y+3,26,26,T.tray[0]);F.middle(g,b.x+16,y+21,'+'+b.n,'sign',CREAM,A.K);}
 // the word stands behind the hero like on a poster
 function poster(g,over_,word){const W=ui.W,t=Big.word(over_,{size:30,tilt:TILT,fill:'#fffbe8',edge:A.K,line:1}),p=fit(word,W-6,Math.floor(W*.5),30,{tilt:TILT,fill:CREAM,edge:A.K,line:2,drop:KEY[1],depth:5}),y=Math.max(58,floor()-(last()?270:262)),s=slide();
   g.drawImage(t,10-Math.round((1-s)*120),y-2);g.drawImage(p,((W-p.width)>>1)+Math.round((1-s)*160),y+10);}
@@ -179,17 +181,17 @@ function top(g){const M=mode(),W=ui.W,l=left();for(const b of ui.B)if(b.kind==='
 function draw(ui,g){const W=ui.W,H=ui.H,M=mode();if(sc)ui.scene(sc,hx(),floor());else R(g,0,0,W,H,T.field[0]);step();
   if(!st.pop&&!cur?.big){if(M==='train')poster(g,'Time to','train');if(M==='fight'&&!cramped())poster(g,'Time to','fight');if(M==='over')poster(g,'You',w.fight.outcome==='won'?'won':'lost');}
   enemy(g);hero(g);g.drawImage(F.field(0,cls,W,30),0,H-30);g.drawImage(F.trim(cls,W,true),0,H-34);top(g);
-  for(const b of ui.B){const dn=ui.down===b.id;if(b.kind==='icon')g.drawImage(b.pic,b.x+3,b.y+3+(dn?1:0)-(st.pop===b.pop?1:0));if(b.kind==='home')F.arrow(g,cls,b.x,b.y,-1,dn);if(b.kind==='muscle')tile(g,b);if(b.kind==='slab'&&!st.pop&&!cur)slab(g,b);}
+  for(const b of ui.B){const dn=ui.down===b.id;if(b.kind==='icon')g.drawImage(b.pic,b.x+3,b.y+3+(dn?1:0)-(st.pop===b.pop?1:0));if(b.kind==='home')F.arrow(g,cls,b.x,b.y,-1,dn);if(b.kind==='muscle')tile(g,b);if(b.kind==='more')more(g,b);if(b.kind==='slab'&&!st.pop&&!cur)slab(g,b);}
   if(cur?.big)moment(g);if(st.pop&&ui.win)pane(g,ui.win);}
 function pane(g,b){const age=game.calm?9:Math.floor((now()-st.popAt)/60);if(st.pop!=='muscle')F.veil(g,ui.W,ui.H);if(!F.popup(g,cls,b.x,b.y,b.w,b.h,b.title,{age}))return;
   g.save();let y=b.iy;if(b.rolls){g.beginPath();g.rect(b.ix-2,b.iy,b.in+4,b.view);g.clip();y-=ui.top;}for(const r of b.rows){if(!b.rolls||y>b.iy-r.h&&y<b.iy+b.view)r.draw(g,b.ix,y,b.in);y+=r.h;}g.restore();
   if(b.rolls)F.bar(g,cls,b.ix+b.in+4,b.iy,b.view,Math.min(1,ui.top/(b.long-b.view)),b.view/b.long);const x=ui.B.find(q=>q.id==='close');if(x)F.closer(g,cls,x.x,x.y,ui.down==='close');}
 
 // ---- tapping the body picks a muscle, dragging turns the hero
-function under(px,py){const n=st.turn&&!st.pop?st.turn:0,s=pics.get(keyOf(n?turned(n):idle(0)));if(!full()||!s?.map)return null;const X=px-(hx()-(s.W>>1)),Y=py-(floor()-s.H+7);let best=null,far=80;for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const a=X+i,b=Y+j,q=i*i+j*j;if(a<0||b<0||a>=s.W||b>=s.H||q>=far)continue;const z=s.map[b*s.W+a];if(z<8){far=q;best=ALL[z];}}return best;}
+function under(px,py){const n=st.turn&&!st.pop?st.turn:0,s=pics.get(keyOf(n?turned(n):idle(0)));if(!full()||!s?.map)return null;const X=px-(hx()-(s.W>>1)),Y=py-(floor()-s.H+7);let best=null,far=80;for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const a=X+i,b=Y+j,q=i*i+j*j;if(a<0||b<0||a>=s.W||b>=s.H||q>=far)continue;const z=s.map[b*s.W+a];if(z<ALL.length){far=q;best=ALL[z];}}return best;}
 let moved=false;
 function tap(x,y){if(moved){moved=false;return;}if(cur||queue.length){quiet();ui.refresh();return;}const b=ui.win;if(st.pop){if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)return;const m=st.pop==='muscle'&&under(x,y);if(m&&m!==st.muscle)return open('muscle',m);return close();}const m=under(x,y);if(m)open('muscle',m);}
-function tell(){ui.canvas.setAttribute('aria-label',`Day ${w.day}. Your ${cls}. ${{train:'Nothing trained yet',trained:'Trained today: '+st.fed.join(', '),rest:'Rest day',fight:'The boss is waiting',over:'The battle is over'}[mode()]}.`);}
+function tell(){ui.canvas.setAttribute('aria-label',`Day ${w.day}. Your ${cls}. ${{train:'Nothing trained yet',trained:'Trained today: '+st.fed.map(m=>NAMES[m]).join(', '),rest:'Rest day',fight:'The boss is waiting',over:'The battle is over'}[mode()]}.`);}
 const spin=n=>{quiet();st.turn=(n%TURN+TURN)%TURN;ui.draw();};
 const ui=PixelStage(root,game,{label:'Your hero',build,draw,tap,escape:()=>{if(st.pop)close();},key:e=>{if(!st.pop&&full()&&/^Arrow(Left|Right)$/.test(e.key))spin(st.turn+(e.key==='ArrowLeft'?1:-1));}});
 {const c=ui.canvas;let from=null,t0=0;c.style.touchAction='none';const X=e=>(e.clientX-c.getBoundingClientRect().left)/ui.u;c.addEventListener('pointerdown',e=>{moved=false;if(full()&&!st.pop){from=X(e);t0=st.turn;c.setPointerCapture(e.pointerId);}});
