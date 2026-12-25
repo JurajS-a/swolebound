@@ -14,10 +14,13 @@ const cookie=(req,name)=>(req.headers.get('cookie')||'').split(/;\s*/).map(c=>c.
 const setCookie=(name,value,age)=>`${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round(age/1000)}`;
 const say=(status,o,headers={})=>new Response(o===null?null:typeof o==='string'?o:JSON.stringify(o),{status,headers:{'content-type':'application/json','cache-control':'no-store',...headers}});
 const go=(url,...cookies)=>{const h=new Headers({location:url,'cache-control':'no-store'});for(const c of cookies)h.append('set-cookie',c);return new Response(null,{status:302,headers:h});};
-const trouble=code=>Object.assign(new Error(code),{hevy:code});
+// why: a short reason for a failure, shown to the player and in /auth/last. Never a token, a name or an id
+const trouble=(code,why)=>Object.assign(new Error(why||code),{hevy:code,why});
+const clean=s=>String(s||'').replace(/[^a-z0-9_-]/gi,'').slice(0,40);
 const TABLES=['CREATE TABLE IF NOT EXISTS players (user TEXT PRIMARY KEY, access TEXT, refresh TEXT, until INTEGER, seen INTEGER, leaving INTEGER, info TEXT, sync TEXT, tag INTEGER DEFAULT 0, templates TEXT, save TEXT, savetag TEXT)',
   'CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user TEXT NOT NULL, until INTEGER)','CREATE TABLE IF NOT EXISTS workouts (user TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (user,id))',
-  'CREATE TABLE IF NOT EXISTS upkeep (id INTEGER PRIMARY KEY, at INTEGER)'];
+  'CREATE TABLE IF NOT EXISTS upkeep (id INTEGER PRIMARY KEY, at INTEGER)',
+  'CREATE TABLE IF NOT EXISTS events (n INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, what TEXT)'];
 const ready=new WeakMap(),renewing=new Map(); // Hevy's refresh tokens work once, so parallel requests share one renewal
 
 export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
@@ -30,22 +33,25 @@ export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
     await db.batch([q('DELETE FROM sessions WHERE until<?',now),q('DELETE FROM players WHERE seen<? OR leaving<?',now-YEAR,now),q('DELETE FROM workouts WHERE user NOT IN (SELECT user FROM players)')]);
   }
   const start=()=>{let p=ready.get(db);if(!p){p=open();ready.set(db,p);p.catch(()=>ready.delete(db));}return p;};
+  // the last 30 things that happened while signing in, so a failure can be looked up
+  const note=async what=>{console.log('signin',what);try{await db.batch([q('INSERT INTO events (at,what) VALUES (?,?)',clock(),what),q('DELETE FROM events WHERE n<=(SELECT MAX(n) FROM events)-30')]);}catch{}};
   const player=user=>q('SELECT * FROM players WHERE user=?',user).first();
   const erase=user=>db.batch(['workouts','sessions','players'].map(t=>q(`DELETE FROM ${t} WHERE user=?`,user)));
   // Hevy no longer accepts the sign-in: the player disconnected the game there. Terms, clause 9: their data has to go. The save waits a week in case they come back
   const left=user=>db.batch([q('DELETE FROM workouts WHERE user=?',user),q('DELETE FROM sessions WHERE user=?',user),q('UPDATE players SET access=NULL,refresh=NULL,info=NULL,sync=NULL,templates=NULL,leaving=? WHERE user=? AND leaving IS NULL',clock()+WEEK,user)]);
 
   /* ---------- Hevy ---------- */
+  const secret=()=>String(env.HEVY_CLIENT_SECRET||'').trim(); // a pasted secret may carry a space or line break
   async function trade(params){
-    let r;try{r=await fetcher(TOKEN,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded',accept:'application/json'},body:new URLSearchParams({client_id:env.HEVY_CLIENT_ID,client_secret:env.HEVY_CLIENT_SECRET,...params})});}catch{throw trouble('hevy-down');}
-    if(r.status===400||r.status===401)return null;if(!r.ok)throw trouble('hevy-down');
-    const t=await r.json().catch(()=>null);if(!t?.access_token)throw trouble('hevy-down');return{...t,until:clock()+((+t.expires_in||3600)-60)*1000};
+    let r;try{r=await fetcher(TOKEN,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded',accept:'application/json'},body:new URLSearchParams({client_id:env.HEVY_CLIENT_ID,client_secret:secret(),...params})});}catch{throw trouble('hevy-down','token-unreachable');}
+    if(r.status===400||r.status===401){const e=await r.json().catch(()=>null);return{refused:clean(`token-${r.status}-${e?.error||''}`)};}if(!r.ok)throw trouble('hevy-down','token-'+r.status);
+    const t=await r.json().catch(()=>null);if(!t?.access_token)throw trouble('hevy-down','token-empty');return{...t,until:clock()+((+t.expires_in||3600)-60)*1000};
   }
   function renew(P){let r=renewing.get(P.user);if(!r){r=renewOnce(P).finally(()=>renewing.delete(P.user));renewing.set(P.user,r);}return r;}
   async function renewOnce(P){
     const now=await player(P.user);if(!now?.refresh)throw trouble('signed-out');if(now.access!==P.access)return now;
     const t=await trade({grant_type:'refresh_token',refresh_token:now.refresh});
-    if(!t){const again=await player(P.user);if(again?.access&&again.access!==P.access)return again;await left(P.user);throw trouble('signed-out');} // unless someone else was faster
+    if(t.refused){const again=await player(P.user);if(again?.access&&again.access!==P.access)return again;await left(P.user);throw trouble('signed-out','renew-'+t.refused);} // unless someone else was faster
     await q('UPDATE players SET access=?,refresh=?,until=? WHERE user=?',t.access_token,t.refresh_token||now.refresh,t.until,P.user).run();return{...now,access:t.access_token,refresh:t.refresh_token||now.refresh,until:t.until};
   }
   // reads from Hevy for one player. count: how many requests were made
@@ -55,7 +61,8 @@ export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
       for(let again=true;;again=false){
         R.count++;let r;try{r=await fetcher(API+'/v1/'+path+(query?'?'+new URLSearchParams(query):''),{headers:{authorization:'Bearer '+P.access,accept:'application/json'}});}catch{throw trouble('hevy-down');}
         if(r.ok)return r.json();if(r.status===404)return null;if(r.status===401&&again){P=await renew(P);continue;}
-        throw trouble(r.status===401||r.status===403?'signed-out':r.status===429?'busy':'hevy-down');
+        const why=clean(`hevy-${r.status}-${path.split('/').slice(0,path.startsWith('user')?2:1).join('-')}`);await note(why);
+        throw trouble(r.status===401||r.status===403?'signed-out':r.status===429?'busy':'hevy-down',why);
       }}};
     return R;
   }
@@ -94,7 +101,7 @@ export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
   // Hevy says: this player saved a workout. Whatever goes wrong here is caught up when the game is opened
   async function arrived(user,id){const P=await player(user);if(!P?.access)return;const R=reader(P),w=await R.get('workouts/'+encodeURIComponent(id));if(!w?.id)return;
     await learn(R,user,[w]);if(changes(await db.batch(keepWorkouts(user,[w]))))await q('UPDATE players SET tag=tag+1 WHERE user=?',user).run();}
-  async function signed(text,given){const key=await crypto.subtle.importKey('raw',enc.encode(env.HEVY_CLIENT_SECRET),{name:'HMAC',hash:'SHA-256'},false,['verify']),m=/^sha256=([0-9a-f]{64})$/i.exec(given||'');
+  async function signed(text,given){const key=await crypto.subtle.importKey('raw',enc.encode(secret()),{name:'HMAC',hash:'SHA-256'},false,['verify']),m=/^sha256=([0-9a-f]{64})$/i.exec(given||'');
     return!!m&&crypto.subtle.verify('HMAC',key,Uint8Array.from(m[1].match(/../g),h=>parseInt(h,16)),enc.encode(text));}
 
   /* ---------- answers ---------- */
@@ -112,20 +119,24 @@ export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
     }
     if(!/^\/(auth|api)\//.test(p))return env.ASSETS?env.ASSETS.fetch(req):say(404,{error:'unknown'});
     if(req.method!=='GET'&&req.headers.get('origin')!==new URL(home).origin)return say(403,{error:'wrong-site'});
-    if(p==='/auth/start'){const state=token(),u=new URL(AUTHORIZE);u.searchParams.set('client_id',env.HEVY_CLIENT_ID);u.searchParams.set('redirect_uri',home+'/auth/callback');u.searchParams.set('state',state);return go(u.href,setCookie('sbstate',state,6e5));}
+    if(p==='/auth/start'){await start();await note('start');const state=token(),u=new URL(AUTHORIZE);u.searchParams.set('client_id',env.HEVY_CLIENT_ID);u.searchParams.set('redirect_uri',home+'/auth/callback');u.searchParams.set('state',state);return go(u.href,setCookie('sbstate',state,36e5));}
     await start();
+    if(p==='/auth/last')return say(200,(await q('SELECT at,what FROM events ORDER BY n DESC').all()).results.map(e=>new Date(e.at).toISOString()+' '+e.what));
     if(p==='/auth/callback'){
-      const code=url.searchParams.get('code'),state=url.searchParams.get('state'),clear=setCookie('sbstate','',0),failed=()=>go(home+'/?hevy=failed',clear);
-      if(!code||!state||state!==cookie(req,'sbstate'))return failed();
-      const t=await trade({grant_type:'authorization_code',code}).catch(()=>null);if(!t?.user_id)return failed();
+      const code=url.searchParams.get('code'),state=url.searchParams.get('state'),clear=setCookie('sbstate','',0),failed=async why=>{await note(why);return go(home+'/?hevy=failed&why='+why,clear);};
+      if(!code)return failed(clean('no-code-'+(url.searchParams.get('error')||'')));
+      if(!state||state!==cookie(req,'sbstate'))return failed(cookie(req,'sbstate')?'state-differs':'state-cookie-missing');
+      let t;try{t=await trade({grant_type:'authorization_code',code});}catch(e){return failed(e.why||'token-error');}
+      if(t.refused)return failed(t.refused);if(!t.user_id)return failed('token-no-user');
       const id=token(),user=String(t.user_id),now=clock(); // one Hevy sign-in per player, shared by their devices
       await db.batch([q('INSERT INTO players (user,access,refresh,until,seen) VALUES (?,?,?,?,?) ON CONFLICT(user) DO UPDATE SET access=excluded.access,refresh=excluded.refresh,until=excluded.until,seen=excluded.seen,leaving=NULL',user,t.access_token,t.refresh_token||null,t.until,now),
         q('INSERT INTO sessions (id,user,until) VALUES (?,?,?)',await digest(id),user,now+MONTH)]);
+      await note('signed-in');
       return go(home+'/?hevy=connected',clear,setCookie('sb',id,MONTH));
     }
     const s=await session(req);
     if(p==='/auth/leave'&&req.method==='POST'){if(s)await(url.searchParams.get('erase')==='1'?erase(s.P.user):q('DELETE FROM sessions WHERE id=?',s.key).run());return say(200,{ok:true},{'set-cookie':setCookie('sb','',0)});}
-    if(!s)return say(401,{error:'signed-out'});const P=s.P,more=s.fresh?{'set-cookie':s.fresh}:{};
+    if(!s)return say(401,{error:'signed-out',why:cookie(req,'sb')?'session-unknown':'session-cookie-missing'});const P=s.P,more=s.fresh?{'set-cookie':s.fresh}:{};
     if(p==='/api/workouts'&&req.method==='GET'){
       const S=JSON.parse(P.sync||'null'),tag=`"${P.tag}"`;if(S?.synced&&req.headers.get('if-none-match')===tag)return new Response(null,{status:304,headers:{etag:tag,...more}});
       const L=S?.synced?(await q('SELECT data FROM workouts WHERE user=?',P.user).all()).results:[];
@@ -141,6 +152,6 @@ export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
     }
     return say(404,{error:'unknown'});
   }
-  return async function handle(req,ctx){try{return await answer(req,ctx);}catch(e){if(e.hevy)return say(e.hevy==='signed-out'?401:503,{error:e.hevy});throw e;}};
+  return async function handle(req,ctx){try{return await answer(req,ctx);}catch(e){if(e.hevy)return say(e.hevy==='signed-out'?401:503,{error:e.hevy,why:e.why});throw e;}};
 }
 export default{fetch:(req,env,ctx)=>create(env)(req,ctx)};

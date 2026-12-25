@@ -44,7 +44,7 @@ S.connect={async open(root,game){let sc=null,men=null;const F=Frames;
 .join p{text-wrap:balance;margin:6px auto 0;max-width:330px;font-size:14.5px;line-height:1.25}.join .hot{color:#ffd98a}.join a{pointer-events:auto;color:inherit;display:inline-block;padding:6px 4px}
 @media (max-height:600px){.join p{margin-top:3px;font-size:13.5px}.join a{padding:2px 4px}}</style>
 <img src="fight/logo.png" alt="SwoleBound"><div class="low"><p class="why" role="status"></p><p><a href="privacy.html">Privacy</a> · Not made or endorsed by Hevy</p></div>`;
-  const why=box.querySelector('.why'),tell=(t,hot)=>{why.textContent=t;why.classList.toggle('hot',!!hot);};tell(game.connectFailed?'Hevy did not connect. Please try again.':'To build your hero, SwoleBound reads your username, workouts, exercises and weight unit from Hevy. It never changes anything there.',game.connectFailed);
+  const why=box.querySelector('.why'),tell=(t,hot)=>{why.textContent=t;why.classList.toggle('hot',!!hot);};tell(game.connectFailed?'Hevy did not connect. Please try again.'+(game.connectWhy?` (${String(game.connectWhy).replace(/[^a-z0-9_-]/gi,'').slice(0,40)})`:''):'To build your hero, SwoleBound reads your username, workouts, exercises and weight unit from Hevy. It never changes anything there.',game.connectFailed);
   if(!game.online)box.querySelector('a').replaceWith('Demo version');
   pg.append(box);
   [sc,men]=await Promise.all([game.scene('knight-day6').catch(()=>null),game.image('game/heroes.png').catch(()=>null)]);ui.start();return ui.close;}};

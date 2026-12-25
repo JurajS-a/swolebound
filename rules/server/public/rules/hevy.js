@@ -13,7 +13,7 @@ const small=t=>({id:t.id,title:t.title,type:t.type,primary_muscle_group:t.primar
 function source({base='',fetch:get=(...a)=>root.fetch(...a),memory=root.localStorage,key='swolebound-hevy-2',onProgress=()=>{},clock=()=>Date.now(),wait=t=>new Promise(r=>setTimeout(r,t))}={}){
   let data=null,tag=null,tell=null,checked=0,busy=null;
   async function call(path,o={}){let r;try{r=await get(base+path,{credentials:'same-origin',...o});}catch{throw problem('offline');}
-    if(r.status===401){forget();throw problem('signed-out');}if(r.ok||r.status===304)return r;const e=await r.json().catch(()=>null);throw problem(e?.error==='busy'?'busy':'hevy-error');}
+    if(r.status===401){const e=await r.json().catch(()=>null);forget();throw Object.assign(problem('signed-out'),{why:e?.why});}if(r.ok||r.status===304)return r;const e=await r.json().catch(()=>null);throw Object.assign(problem(e?.error==='busy'?'busy':'hevy-error'),{why:e?.why||'server-'+r.status});}
   async function read(){ // the server's copy. false when nothing is new
     const r=await call('/api/workouts',{headers:tag?{'if-none-match':tag}:{}});if(r.status===304)return false;
     const j=await r.json();if(!j.synced){data=null;tag=null;return true;}data=j;tag=r.headers.get('etag');try{memory?.setItem(key,JSON.stringify({tag,data}));}catch{/* full: the server has it */}return true;}

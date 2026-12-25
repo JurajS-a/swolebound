@@ -7,7 +7,7 @@ window.SwoleSetup=async game=>{
   const mem={};
   // the browser may refuse to keep things (private windows): then the game lives until the page is closed
   const box={get(k){try{return localStorage.getItem(k)??mem[k]??null;}catch{return mem[k]??null;}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch{}},del(k){delete mem[k];try{localStorage.removeItem(k);}catch{}}};
-  const back=WEB&&new URLSearchParams(location.search).get('hevy');if(back){game.connectFailed=back==='failed';if(back!=='failed')box.del(CHOSE);history.replaceState(null,'',location.pathname+location.hash);}
+  const back=WEB&&new URLSearchParams(location.search).get('hevy');if(back){game.connectFailed=back==='failed';game.connectWhy=new URLSearchParams(location.search).get('why');if(back!=='failed')box.del(CHOSE);history.replaceState(null,'',location.pathname+location.hash);}
   const REAL=WEB&&box.get(CHOSE)!=='1',DEMO=!REAL&&!TEST,KEY=REAL?'swolebound-real':WEB?'swolebound-demo-1':TEST?'swolebound-test-1':'swolebound-save-1',CLOCK=KEY+'-clock',FIRST=KEY+'-first-battle';
   const drawn=await fetch('bosses/drawn.json').then(r=>r.json()).catch(()=>[]),bosses=drawn.length?drawn:undefined;
   let skipped=REAL?0:+box.get(CLOCK)||0;
@@ -21,7 +21,7 @@ window.SwoleSetup=async game=>{
       if(name==='day'&&!box.get(FIRST)&&s.week.day===1&&!s.past.length){box.set(FIRST,'1');const week=game.rules.lastDays?.(s.week.hero);if(week)return['fight',{week,replay:true,next:'day'}];}
       return name;}});
   if(REAL){
-    const first=document.getElementById('first'),source=Hevy.source({onProgress:x=>{if(x>0)first.textContent=`Reading your workouts, ${Math.round(x*100)}%`;}});
+    const first=document.getElementById('first'),source=Hevy.source({fetch:async(...a)=>{const r=await fetch(...a);if(!r.ok&&r.status!==304&&back==='connected'){const e=await r.clone().json().catch(()=>null);game.connectFailed=true;game.connectWhy=e?.why||'server-'+r.status;}return r;},onProgress:x=>{if(x>0)first.textContent=`Reading your workouts, ${Math.round(x*100)}%`;}});
     game.rules=await make(source,Hevy.store());
     game.leave=async()=>{await source.leave();for(const k of[FIRST,'swolebound-intro'])box.del(k);location.reload();};
   }else{

@@ -4,6 +4,9 @@ compatibility_date = "2026-12-01"
 workers_dev = true            # the free ...workers.dev address is on
 keep_vars = true              # a deploy never removes what was typed into the Cloudflare dashboard
 
+[observability]
+enabled = true                # keeps the server's log lines in Cloudflare
+
 [assets]
 directory = "./rules/server/public"        # made by: python3 game/build.py rules/server/public --real
 binding = "ASSETS"
