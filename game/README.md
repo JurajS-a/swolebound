@@ -18,6 +18,12 @@
 - Demo, juraj's wish: the regular game from hero creation on, all gear unlocked, preset workouts in the Today window, "Next day" as often as wanted, no test tools. A strip on top says Demo and leads back to the first screen. In the contest version it has its own save in the browser (`swolebound-demo-1`) and never touches the server. The normal link is always the demo.
 - Preview picture for shared links: `logo/share/make.cjs`, juraj chose `words-b`. `build.py --real` puts it in with the address from `rules/server/wrangler.toml`.
 
+- The three heroes on it are a finished picture, `src/heroes.png`: `node game/heroes.cjs` draws it again after the bodies change. `logo/share/make.cjs` does the same for the preview picture.
+
+## 12 muscle groups (25 Dec 2026)
+- `Rules.MUSCLES` = `PixelChar.MUSCLES`, in the same order; names in `Rules.NAMES`. Only Hevy's main muscle of an exercise counts. Icons: `node day-screen/build/muscleicons.js 24|32 out.png`, flexing poses: `day-screen/play/poses.js`, which muscle lies under a pixel: `day-screen/play/zones.js`.
+- Old saves: finished weeks are rewritten when the save is read (`to12` in `rules.js`), the running week is worked out again anyway. Checked with a save made by the version before, through the real server code.
+
 ## In src
 - `shell.js` screens, hero drawing with two workers and a queue (what is on the screen goes first), caches. `setup.js` save, clock, made-up workouts. The day screen lives in `day-screen/play` now; `src/day.js` is the old one, unused. `intro.js`, `signs.js`, `ui.js` (canvas of art size, enlarged by CSS), `sound.js`, `settings.js` (settings and the Connect screen), `admin.js` (test version only).
 

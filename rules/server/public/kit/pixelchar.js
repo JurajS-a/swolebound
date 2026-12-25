@@ -2,7 +2,7 @@
    Plain JS, no libraries, no WebGL. Same code runs in the browser and in node. */
 (function(root){
 'use strict';
-const MUSCLES=['chest','back','core','shoulders','arms','forearms','legs','calves'];
+const MUSCLES=['chest','shoulders','biceps','triceps','forearms','core','upperback','lowerback','glutes','quads','hamstrings','calves'];
 // materials: index into palette ramps
 const M={skin:0,steel:1,cloth:2,leather:3,brass:4,plume:5,dark:6,blade:7,pants:8,hair:9,wrap:10,wood:11,lip:12,shoe:13,acc:14,headc:15,trim:16,leaf:17,bone:18,fire:19,iron:20,ice:21,coral:22,fur:23};
 const RAMPS={
@@ -42,12 +42,15 @@ function load(j){
   for(const k in j.morph)b.m[k]={idx:b64(j.morph[k].idx,Uint16Array),d:j.morph[k].d.map(x=>b64(x,Int16Array))};
   for(const k in j.attr)b.a[k]=b64(j.attr[k],Int8Array);
   b.rx=b64(j.restX,Int16Array);b.ry=b64(j.restY,Int16Array);b.rz=b64(j.restZ,Int16Array);b.lm=j.lm;
-  if(j.rig)b.rig={J:j.rig.J,T:j.rig.T,bi:b64(j.rig.bi,Uint8Array),bw:b64(j.rig.bw,Uint8Array)};
+  if(j.rig)b.rig={fist:j.rig.fist,J:j.rig.J,T:j.rig.T,bi:b64(j.rig.bi,Uint8Array),bw:b64(j.rig.bw,Uint8Array)};
   return b;
 }
+// one muscle far ahead of the ones around it stays a little smaller than on a body trained all over, so it never looks stuck on
+const NEAR={chest:['shoulders','triceps','biceps','core','upperback'],shoulders:['chest','triceps','biceps','upperback'],biceps:['triceps','shoulders','forearms'],triceps:['biceps','shoulders','forearms'],forearms:['biceps','triceps'],core:['chest','lowerback'],upperback:['shoulders','chest','lowerback'],lowerback:['upperback','core','glutes'],glutes:['quads','hamstrings','lowerback'],quads:['hamstrings','glutes','calves'],hamstrings:['quads','glutes','calves'],calves:['quads','hamstrings']};
+const sizeOf=(lv,k)=>{const l=lv[k]||0,n=NEAR[k],m=n.reduce((a,q)=>a+(lv[q]||0),0)/n.length;return l-.36*Math.max(0,Math.min(l-1,l-m));};
 function bodyVerts(b,lv){
   const P=new Float32Array(b.n*3);for(let i=0;i<P.length;i++)P[i]=b.pos[i]/b.S;
-  for(const k of MUSCLES){let s=lv[k]||0;if(s<=0)continue;const m=b.m[k],hi=Math.min(3,Math.ceil(s)),f=s-(hi-1),A=m.d[hi-1],B=hi>1?m.d[hi-2]:null;
+  for(const k of MUSCLES){let s=sizeOf(lv,k);if(s<=0)continue;const m=b.m[k],hi=Math.min(3,Math.ceil(s)),f=s-(hi-1),A=m.d[hi-1],B=hi>1?m.d[hi-2]:null;
     for(let i=0;i<m.idx.length;i++){const v=m.idx[i]*3;for(let c=0;c<3;c++)P[v+c]+=(A[i*3+c]*f+(B?B[i*3+c]*(1-f):0))/b.S;}}
   return P;
 }
@@ -141,7 +144,7 @@ function buildMesh(b,sex,lv,o){
   if(o.tabard!==false){tag='skirt';
     const wl=w.lo[1]+.1;
     const pan=(zs,z0,wd,len)=>grid(16,16,(u,v)=>{const x=(u-.5)*2*wd*(1+.22*v);const fold=Math.sin(u*PI*4+.6)*.10*v;return[x*(zs>0?1:-1),wl-v*len+Math.abs(u-.5)*.5*v,z0+zs*(.28+.35*Math.sin(v*1.9)-.5*(x/wd)*(x/wd)*.45+fold)];},M.cloth);
-    pan(1,w.hi[2],.80,4.3);pan(-1,w.lo[2]-(sex==='female'?.10+.13*(lv.legs||0):0),.95,4.5);
+    pan(1,w.hi[2],.80,4.3);pan(-1,w.lo[2]-(sex==='female'?.10+.13*(lv.glutes||0):0),.95,4.5);
     grid(16,2,(u,v)=>{const x=(u-.5)*2*.80*1.235;return[x,wl-4.1-v*.36+Math.abs(u-.5)*.5,w.hi[2]+.05+.28+.35*Math.sin(1.9)-.3*(x/.8)*(x/.8)*.9+Math.sin(u*PI*4+.6)*.10+.03];},M.brass);
     grid(8,4,(u,v)=>[(u-.5)*.8,wl+.42-v*.75,w.hi[2]+.42],M.brass);
   }
@@ -166,7 +169,7 @@ function buildMesh(b,sex,lv,o){
       for(let j=0;j<10;j++){const a=j*2;F.push(a,a+1,a+3,a,a+3,a+2);}add(V,F,M.blade);}
   }
   tag=null;let info=null;
-  if(o.pose&&b.rig){const g=s=>{const c=ext(i=>b.a.hand[i]>60&&BP[i*3]*s>0).c;return c;},R=g(-1),L=g(1),bow=elf&&o.bow!==false;
+  if(b.rig){const g=s=>{const c=ext(i=>b.a.hand[i]>60&&BP[i*3]*s>0).c;return c;},R=g(-1),L=g(1),bow=elf&&o.bow!==false;
     if(bow){tag='arr';const seg=(z0,z1,r,m)=>grid(6,2,(u,v)=>[Math.cos(-u*2*PI)*r*(m===M.steel?1-v*.95:1),Math.sin(-u*2*PI)*r*(m===M.steel?1-v*.95:1),z0+(z1-z0)*v],m);seg(0,4.7,.075,M.wood);seg(4.6,5.4,.20,M.steel);for(const q of[0,1])grid(2,2,(u,v)=>{const h=(u-.5)*.62;return q?[h,0,v*1.1]:[0,h,v*1.1];},M.plume);tag=null;}
     const el={grip:[R[0]+.02,R[1],R[2]+.08],mid:[R[0]+.02,R[1],R[2]-.6],half:4.5*.875,wd:[0,1,0],we:[0,0,1]},sw={grip:[R[0]+.05,R[1]-.1,R[2]+.1],wd:vn([-.16,-1,.24]),we:vn([1,-.16,.30]),len:o.sword===false||o.cls==='pirate'?6.1:7.5};
     info=Object.assign({parts,delt:lv.shoulders||0,waist:w.lo[1],lap:w.hi[2]+.2,gripR:R,gripL:L,anchor:[0,b.shy+.75,sh.lo[2]],capeLen:b.shy+.75+6.9},elf?el:sw);}
@@ -267,7 +270,14 @@ const fr=(u,h)=>{u=vn(u);const n=vn(vs(h,vk(u,vd(h,u)))),q=vx(u,n);return[u[0],n
 const part=(R,t)=>{ // a share of a rotation
   const c=Math.max(-1,Math.min(1,(R[0]+R[4]+R[8]-1)/2)),a=Math.acos(c);if(a<1e-4)return R;const k=vn([R[7]-R[5],R[2]-R[6],R[3]-R[1]]),s=Math.sin(a*t),q=Math.cos(a*t),[x,y,z]=k,o=1-q;
   return[q+x*x*o,x*y*o-z*s,x*z*o+y*s,y*x*o+z*s,q+y*y*o,y*z*o-x*s,z*x*o-y*s,z*y*o+x*s,q+z*z*o];};
-const V24=r3('y',-24),scr=v=>mv(V24,v); // picture direction -> body space
+const V24=r3('y',-24),scr=v=>mv(V24,v),back24=v=>mv(mt(V24),v); // picture direction -> body space
+// how a fist holds something that points along d (thumb side): the forearm turns, then the wrist bends as far as a wrist can
+const about=(k,g)=>{const[x,y,z]=vn(k),c=Math.cos(g*D2R),s=Math.sin(g*D2R),o=1-c;return[c+x*x*o,x*y*o-z*s,x*z*o+y*s,y*x*o+z*s,c+y*y*o,y*z*o-x*s,z*x*o-y*s,z*y*o+x*s,c+z*z*o];};
+const TURN_=100,BEND=52,LOOSE=20; // degrees: forearm to either side, wrist, and how slanted a handle may lie in the hand
+function holdFast(R,w,p,d){
+  const t=mv(R,vk(p,-1)),flat=v=>vn(vs(v,vk(w,vd(v,w)))),a=flat(t),c=flat(d),turn=Math.max(-TURN_,Math.min(TURN_,Math.atan2(vd(vx(a,c),w),vd(a,c))/D2R)),R1=mm(about(w,turn),R),
+    t1=mv(R1,vk(p,-1)),off=Math.acos(Math.max(-1,Math.min(1,vd(t1,vn(d)))))/D2R,bend=Math.max(0,Math.min(BEND,off-LOOSE));
+  return{fore:mm(about(w,turn*.5),R),hand:bend?mm(about(vx(t1,d),bend),R1):R1,turn,off:off-bend};}
 function solve(b,p,m,px){
   const J=b.rig.J,B=[],k=(J.thiL[1]-J.fooL[1])/8.55,Y=r3('y',p.turn||0),I=r3('x',0);
   let root=vk(scr(p.root||[0,0,0]),k);if(p.seat!==undefined)root[1]=p.seat+1.05-8.25-J.thiL[1];root[1]-=(p.bob||0)/px;
@@ -296,14 +306,16 @@ function solve(b,p,m,px){
     const ua=bone(ur,S0,bp3(so,S0)),fa=bone(wr,E0,bp3(ua,E0));
     // shoulder armor rides on top of the muscle when the arm goes up
     const up=Math.max(0,Math.min(1,lu[1]+.25)),pr2=mm(part(mm(ur,mt(kr)),.38-.10*up),kr),out=mv(cr,vn([sg*.55,.75,.45]));B[s==='L'?27:28]=bone(pr2,S0,va(bp3(so,S0),vk(out,up*1.15*(1+.12*m.delt))));
-    B[o0]=cl;B[o0+1]=so;B[o0+2]=ua;B[o0+3]=fa;B[o0+4]=p['hand'+s]?bone(mm(eul(p['hand'+s]),wr),H0,bp3(fa,H0)):fa;}
+    B[o0]=cl;B[o0+1]=so;B[o0+2]=ua;B[o0+3]=fa;B[o0+4]=p['hand'+s]?bone(mm(eul(p['hand'+s]),wr),H0,bp3(fa,H0)):fa;
+    const fist=b.rig.fist&&b.rig.fist[s],W=p.wep,mine=W&&!p.plant&&!p.nowep&&(p.both||(W.on==='L'?'L':'R')===s);
+    if(fist&&mine){const D=W.body?mv(cr,W.d):p.both?scr([s==='R'?1:-1,0,0]):scr(W.d),h=holdFast(wr,w1,fist.p,vn(D));B[o0+3]=bone(h.fore,E0,bp3(ua,E0));B[o0+4]=bone(h.hand,H0,bp3(B[o0+3],H0));(B.grip=B.grip||{})[s]=h;}}
   // things in the hands
-  const w=p.wep,side=w&&w.on==='L'?'L':'R',gp=bp3(B[BN_['han'+side]],m['grip'+side]);
+  const w=p.wep&&p.wep.body?mix2(p.wep,{d:back24(mv(cr,p.wep.d)),e:back24(mv(cr,p.wep.e))}):p.wep,fistOf=s=>b.rig.fist?b.rig.fist[s].g:m['grip'+s],side=w&&w.on==='L'?'L':'R',gp=bp3(B[BN_['han'+side]],fistOf(side));
   B[21]=w?bone(turnTo(m.wd,m.we,scr(w.d),scr(w.e||[0,0,1])),m.grip,gp):B[17];
   if(p.plant){ // the weapon waits next to the hero: blade in the ground, bow standing on its tip
     const el=m.len===undefined,h=(el?4.6:m.len-.5)-8.25,at=scr([p.plant[0]*(k*.5+.5),0,p.plant[1]]);at[1]=h;
     B[21]=bone(turnTo(m.wd,m.we,scr(el?[.16,.98,0]:[p.plant[0]>0?.07:-.07,-.99,.05]),scr(el?[.98,-.16,.1]:[.95,-.1,.3])),m.grip,at);}
-  if(p.both&&w){const a=bp3(B[17],m.gripR),q=bp3(B[9],m.gripL),d=vn(vs(q,a)),el=m.len===undefined;B[21]=bone(turnTo(m.wd,m.we,d,scr(el?[0,.98,.2]:[0,.95,.3])),m.grip,el?vk(va(a,q),.5):a);}
+  if(p.both&&w){const a=bp3(B[17],fistOf('R')),q=bp3(B[9],fistOf('L')),d=vn(vs(q,a)),el=m.len===undefined;B[21]=bone(turnTo(m.wd,m.we,d,scr(el?[0,.98,.2]:[0,.95,.3])),m.grip,el?vk(va(a,q),.5):a);}
   const sh=p.shl;B[22]=sh?bone(turnTo([0,0,1],[0,1,0],scr(sh),[0,1,0]),m.gripL,va(bp3(B[9],m.gripL),scr(vk(sh,.1)))):B[9];
   // the cloak hangs down from the shoulders
   const an=m.anchor,A0=bp3(che,an),yaw=Math.atan2(cr[2],cr[8])/D2R,K=[],n=24,ln=m.capeLen/n,lean=Math.atan2(-cr[7],cr[4])/D2R;let q=A0;
@@ -313,7 +325,7 @@ function solve(b,p,m,px){
   // a bird on the shoulder stays upright
   if(m.petA)B[26]=bone(r3('y',Math.min(28,p.turn||0)*.8),m.petA,va(bp3(p.pose0?B[13]:che,m.petA),scr(p.pet||[0,0,0])));
   // arrow and string
-  const pull=p.pull&&bp3(B[BN_[side==='L'?'hanR':'hanL']],m[side==='L'?'gripR':'gripL']);m.pull=pull||null;B[25]=B[21];
+  const pull=p.pull&&bp3(B[BN_[side==='L'?'hanR':'hanL']],fistOf(side==='L'?'R':'L'));m.pull=pull||null;B[25]=B[21];
   if(p.arrow&&w){const a=pull||bp3(B[21],m.grip),t=pull?vs(gp,pull):scr(w.d2||[1,0,0]);B[24]=p.only?bone(turnTo([0,0,1],[0,1,0],scr([1,0,0]),[0,1,0]),[0,0,2.7],[0,-7.2,0]):bone(turnTo([0,0,1],[0,1,0],t,[0,1,0]),[0,0,0],p.arrow===true?a:va(gp,vk(vn(t),p.arrow)));}
   return B;
 }
@@ -495,9 +507,11 @@ const clip=(k,c)=>Object.assign({},CLIPS[k],c==='elf'&&k==='attack'?{hit:5,shot:
 function frameAt(k,t){const c=CLIPS[k],P=c.play,M=P.map(i=>c.ms[i]),sum=a=>a.reduce((x,y)=>x+y,0),all=sum(M),head=sum(M.slice(0,c.loopFrom));
   if(t>=all){if(!c.loop)return{frame:P[P.length-1],done:true};t=head+(t-head)%(all-head);}let i=0;while(i<P.length-1&&t>=M[i]){t-=M[i];i++;}return{frame:P[i],done:false};}
 const SIZE={px:6.35,W:240,H:200}; // room for raised weapons at game size
+// standing: a sword hangs from a long arm and points forward and down, the bow stands upright in the fist
+const REST={u:back24([.42,-.90,-.06]),f:back24([.30,-.88,.36])},SWORD={armL:REST,armR:{u:back24([-.40,-.90,-.10]),f:back24([-.26,-.84,.48])},wep:{body:1,d:[-.10,-.62,.78],e:[1,-.1,.05]}},HOLD={knight:SWORD,pirate:SWORD,elf:{armL:REST,wep:{body:1,d:[0,1,0],e:[0,0,1]}}};
 function poseOf(o){
   const c=o.cls==='elf'?'elf':o.kit&&o.sword===false&&o.cls!=='knight'?'pirate':o.cls==='pirate'?'pirate':'knight',r=READY[c],n=o.pose;if(typeof n==='object')return n;if(n==='arrow')return{only:24,arrow:true,wep:{d:[0,1,0]}};
-  const st={},L=n==='idle'?[st,mix2(st,{bob:1,sway:2}),mix2(st,{bob:2,sway:4}),mix2(st,{bob:1,sway:3}),mix2(st,{face:'shut'})]:n==='ready'?bobs(r,[0,1,2,1]):n==='hit'?HURT(r):n==='block'?[mix2(r,BLOCK[c])]:n==='win'?WIN(c,r):n==='lose'?LOSE(c,r):n==='sit'?SIT(c,r):n.startsWith('win_')?FLEX(n,c,r).map(q=>q.plant&&o.plant===false?mix2(q,{nowep:1,plant:0}):q):CLASSP[c](r)[n];
+  const st=HOLD[c],L=n==='idle'?[st,mix2(st,{bob:1,sway:2}),mix2(st,{bob:2,sway:4}),mix2(st,{bob:1,sway:3}),mix2(st,{face:'shut'})]:n==='ready'?bobs(r,[0,1,2,1]):n==='hit'?HURT(r):n==='block'?[mix2(r,BLOCK[c])]:n==='win'?WIN(c,r):n==='lose'?LOSE(c,r):n==='sit'?SIT(c,r):n.startsWith('win_')?FLEX(n,c,r).map(q=>q.plant&&o.plant===false?mix2(q,{nowep:1,plant:0}):q):CLASSP[c](r)[n];
   if(!L)throw Error('no pose called '+n);return L[Math.max(0,Math.min(L.length-1,o.frame|0))];}
 // the figure is built once per hero and look, then only bent for every picture
 let kept=[];
@@ -510,7 +524,7 @@ function render(b,o){
   o=Object.assign({sex:'male',levels:{},W:184,H:232,yaw:24,cls:'knight',skin:'fair',cloth:'red',plume:'red',px:11.4},o);
   const small=o.px<8.5;
   if(small&&o.boost!==false){const f=v=>v<=1?v*1.5:v<=2?1.5+(v-1)*.85:2.35+(v-2)*.65;o.levels=Object.fromEntries(Object.entries(o.levels).map(([k,v])=>[k,f(v)]));}
-  const W=o.W,H=o.H,SS=4,pose=o.pose&&b.rig?poseOf(o):null,m=pose?posed(b,o,pose):buildMesh(b,o.sex,o.levels,o);
+  const W=o.W,H=o.H,SS=4,pose=b.rig?poseOf(o.pose?o:Object.assign({},o,{pose:'idle',frame:0})):null,m=pose?posed(b,o,pose):buildMesh(b,o.sex,o.levels,o);
   const ya=o.yaw*Math.PI/180,ca=Math.cos(ya),sa=Math.sin(ya),ground=-8.25;let cx=W/2+(o.dx||0),by=H-7+(o.dy||0),s=o.px;
   const view=(x,y,z)=>[x*ca+z*sa,y,-x*sa+z*ca];
   const tilt=.10;if(o.fit){let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const i of m.T){const v=view(m.P[i*3],m.P[i*3+1],m.P[i*3+2]),q=-(v[1]-ground)+v[2]*tilt;a=Math.min(a,v[0]);c=Math.max(c,v[0]);d=Math.min(d,q);e=Math.max(e,q);}s=Math.min(o.px,(W-2)/(c-a),(H-2)/(e-d));cx=W/2-(a+c)/2*s;by=H/2-(d+e)/2*s;} // slight look-down so feet sit on a floor
