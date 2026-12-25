@@ -1,6 +1,7 @@
 name = "swolebound"
 main = "rules/server/worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true            # the free ...workers.dev address is on
 
 [assets]
 directory = "./rules/server/public"        # made by: python3 game/build.py rules/server/public --real
@@ -12,6 +13,6 @@ binding = "DB"
 # no id: Cloudflare makes the database itself on the first deploy
 
 [vars]
-SITE_URL = "https://swolebound.YOUR-NAME.workers.dev"
+SITE_URL = "https://swolebound.juraj-saric63.workers.dev"
 HEVY_CLIENT_ID = "PASTE-THE-CLIENT-ID-HERE"
 # The client secret never goes in this file: add it in the Cloudflare dashboard as a Secret
