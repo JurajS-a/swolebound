@@ -18,7 +18,6 @@ Everything is plain JavaScript, no libraries, no build step. Files are in `rules
 | Call | What it does |
 |---|---|
 | `game.quests({type, cls})` | the three quests the week will have, for the quest window: `[{id, title, text, have:0, need, gives:{title:{id,name}, pose:{id,name}}}]`. All three run during the week, nothing has to be chosen. (`reward` is always null now) |
-| `game.lastDays(hero)` | the player's own last 7 days as a finished Week, for right after connecting; null without any workout. Not saved, earns nothing. Can be passed to the fight as `{week}` |
 | `game.start({type, hero, boss})` | starts a week. `type` chill, grinding or beast. `hero` as saved by character creation (`cls` in it). `boss` optional id. `quest` (an id of the three) only puts that one first |
 | `game.pick(weekId, {pose, title})` | after a WON fight: the pose and title that stay with this battle, ids from `week.prizes`. Works for the running week and for past ones, can be changed any time. `null` takes one off, a left out one stays. Returns the state. Errors: `not-won`, `not-earned` |
 | `game.offer({type, cls})` | `{quests, boss}` a week would get |

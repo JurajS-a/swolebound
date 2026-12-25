@@ -23,6 +23,6 @@
 
 ## Checked on 2026-12-24
 - Whole weeks by pressing buttons, all three classes, won and lost, progress after closing. All 18 bosses, a finished fight each. 390x844, 360x640 and 320x568. A processor slowed down 4 times: about 60 pictures a second on every screen.
-- Contest version against the stand-in: sign-in, first sync, first battle, a workout arriving by itself, reload, disconnect.
+- Contest version against the stand-in: sign-in, first sync, a workout arriving by itself, reload, disconnect.
 - 25 Dec: contest version, a whole week in kg and in lbs with messy workouts (bodyweight, assisted, cardio, 18 exercises with 162 sets, foreign letters, emoji, deleted exercise, empty workout), and the same save on a second device. The whole demo week in Chromium and in WebKitGTK (Safari's engine on Linux). juraj's own phone works.
 - Not checked: a real Hevy account, an iPhone, how the sounds feel.

@@ -127,5 +127,7 @@ test('log buttons do what they say, also just after midnight',async()=>{for(cons
   t+=2*864e5;src.log('legs',{daysAgo:1});await g.refresh();A.equal(g.state().week.days[1].late,true);}});
 
 test('a workout that arrives by itself updates the running game',async()=>{let t=at('2027-01-04',12),got=null;const src=D.source({now:()=>t,tz,preset:'empty'}),g=R.create({source:src,now:()=>t,tz,rewards,onChange:s=>{got=s;},store:{read:()=>null,write(){}}});await g.load();g.start({type:'chill',hero:hero()});src.log('push');await new Promise(r=>setTimeout(r,20));A.equal(got.week.goal.done,1);A.ok(g.news().some(n=>n.kind==='workout'));});
-test('the last seven days as a finished week, for someone who just connected',async()=>{for(const[days,type]of[[[-3],'chill'],[[-3,-5,-7],'grinding'],[[-20,-21,-22,-23,-25],'beast']]){const w=world();for(const d of days)w.add(d,18,b(60));await w.g.load();const x=w.g.lastDays(hero('elf'));A.equal(x.type,type);A.equal(x.fight.outcome,'won');A.equal(x.turns.length,days.length);A.equal(x.boss.cls,'elf');A.equal(w.g.state().phase,'new');A.equal(w.g.state().past.length,0);A.equal(w.g.state().counts.elf.bosses,0);}
-  const w=world();await w.g.load();A.equal(w.g.lastDays(hero()),null);});
+// juraj's real days: chest and biceps, legs, back and triceps. Three days, counted as three, whatever the time of day
+test('trained on three of seven days counts as three',async()=>{const w=world();await w.g.load();await w.at(1);w.g.start({type:'beast',hero:hero()});
+  w.add(1,23,b());w.add(2,0.2,sq());w.add(2,18,sq());w.add(4,12,b());const s=await w.at(5);A.equal(s.week.goal.done,3);A.deepEqual(s.week.days.slice(0,4).map(d=>d.status==='trained'),[true,true,false,true]);});
+test('a workout from earlier on the day the hero is made counts for day 1',async()=>{const w=world();w.add(1,6,b());await w.g.load();await w.at(1,20);const s=w.g.start({type:'grinding',hero:hero()});A.equal(s.week.days[0].status,'trained');A.equal(s.week.goal.done,1);});

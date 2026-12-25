@@ -285,14 +285,6 @@ function create(opt){
   function choices({type,cls}){const p=plan(type,cls),c={type,W:[],before:p.before,areas:zeros(),unit:unit()};
     return p.quests.map(q=>({id:q.id,title:Q[q.id].title,text:Q[q.id].text(c),have:0,need:Q[q.id].need(c),gives:givesOf(q),reward:null}));}
   const offer=o=>({quests:choices(o),quest:choices(o)[0],boss:{...BOSSES.find(b=>b.id===plan(o.type,o.cls).boss)}});
-  /* the player's own last seven days with a workout as a finished week, to show right after connecting. Nothing is saved or earned.
-     type: the hardest one they reached. null when there is no workout at all */
-  function lastDays(hero){
-    const{H,t}=view(),end=H.map(w=>dateIn(w.start,zone)).sort().pop();if(!end||!CLASSES.includes(hero?.cls))return null;
-    const week={id:'last-days',start:addDays(end,-6),tz:zone,cls:hero.cls,hero:clone(hero),boss:chooseBoss(hero.cls,end),quest:'legs',rests:[],type:'chill'};
-    const n=buildWeek(week,H,Math.max(t,at7(week)),unit()).goal.done;week.type=['beast','grinding','chill'].find(k=>n>=TYPES[k].need)||'chill';
-    const w=buildWeek(week,H,Math.max(t,at7(week)),unit());w.quest=w.secret={status:'none'};w.quests=[];w.fight.outcome=w.fight.expected;return w;}
-  const at7=w=>Date.parse(addDays(w.start,8)+'T00:00:00Z');
   function allowed(hero,s){for(const n of[...SLOTS.map(k=>`${hero.cls}/${k}/${hero[k]}`),'scheme/'+hero.scheme])if(R().BY[n]&&!s.wearable.includes(n))fail('locked-gear',n);}
   function start({type,hero,boss,quest}){
     const s=state();if(s.phase==='travel')fail('week-running');if(s.phase==='boss')fail('fight-first');if(!s.canStart)fail('too-early');
@@ -340,7 +332,7 @@ function create(opt){
   function news(){const{week}=view();if(!week)return[];const s=save.seen?.week===week.id?save.seen:{keys:[],levels:{}},k=new Set(s.keys);
     return facts(week).filter(f=>f.kind==='level'?f.to>(s.levels[f.muscle]||0):!k.has(f.key)).map(({key,...f})=>f.kind==='level'?{...f,from:s.levels[f.muscle]||0}:f);}
   function seen(){const{week}=view();if(!week)return;const old=save.seen?.week===week.id?save.seen.keys:[];save.seen={week:week.id,levels:{...week.levels},keys:[...new Set([...old,...facts(week).map(f=>f.key)])]};keep();}
-  return{load,refresh,state,quests:choices,offer,lastDays,start,dress,rest,fight,pick,watched,news,seen,
+  return{load,refresh,state,quests:choices,offer,start,dress,rest,fight,pick,watched,news,seen,
     unlockAll(on=true){save.all=!!on;keep();return state();},
     reset(){save=blank();keep();return state();},
     export:()=>JSON.stringify(save),saved:()=>writing};

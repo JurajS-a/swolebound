@@ -83,7 +83,7 @@ function ground(play,g,sc,t,shade,middle){const n=sc.ground??sc.layers.length;pl
 const shadeOf=(game,cls,id,k)=>game.image(`scenes/${cls}-day7/shade-${id}-${k}.png`).catch(()=>null);
 
 // ---- what the week was: total, facts and exercises. y = the left end of the slanted edge, all = 0 to 1 of the total counted so far
-function facts(wk,next){const L=[next?many(wk.done,'workout'):`${wk.done} of ${many(wk.need,'workout')}`];const b=[];if(wk.prs.length)b.push(many(wk.prs.length,'PR'));if(wk.minutes)b.push(span(wk.minutes));if(b.length)L.push(b.join(', '));return L;}
+function facts(wk){const L=[`${wk.done} of ${many(wk.need,'workout')}`];const b=[];if(wk.prs.length)b.push(many(wk.prs.length,'PR'));if(wk.minutes)b.push(span(wk.minutes));if(b.length)L.push(b.join(', '));return L;}
 function line(g,T,x,y,w,e,t){const col=t<3?PALE:e.gold?GOLD[2]:T.text,r=e.word,rw=F.width(r,'text'),tag=e.gold?F.width('PR','text')+9:0,x0=x+(t<4?[-26,-12,-4,2][t]:0),up=v=>y-Math.round((v-x)*UP);strip(g,x0,y-11,w,15,t<3?['#8a7a90']:DARK,{cut:5});
   if(e.gold){strip(g,x0+w-rw-tag-10,up(x+w-rw-tag-10)-11,tag+2,15,GOLDS.slice(1),{cut:5});slope(g,x0+w-rw-tag-5,up(x+w-rw-tag-5)+1,'PR','text','#3c1c14');}
   slope(g,x0+8,y,fit(e.name+(e.times>1?' x'+e.times:''),w-rw-tag-26),'text',col);slope(g,x0+w-rw-7,up(x+w-rw-7),r,'text',col);}
@@ -108,9 +108,8 @@ const CSS='.fight{position:absolute;inset:0;overflow:hidden;background:#10101a;u
 async function open(host,game,params){
   const id=params?.weekId||params?.id,state=game.rules?.state(),week=params?.week||(id?[state.week,...state.past].find(w=>w&&w.id===id):state.week)||state?.past[0];
   if(!week)return void game.go('home');
-  // next: where to go afterwards. The game uses it to replay a new player's last 7 days, a week that is not a real one: no goal, no gear
-  const next=params?.next,replay=!!week.fight?.outcome&&(!!next||!!params?.replay||week.fight.watched===false),before=replay?null:week.fight?.outcome||null;if(!before&&!replay&&!week.fight?.ready){setTimeout(()=>game.go('day'));return()=>{};}
-  let wk=read(week,state?.unit),outcome=week.fight.outcome||week.fight.expected,unlocked=next?[]:week.earned||[];const cls=wk.cls,T=F.WORLD[cls],calm=game.calm,box=document.createElement('div'),end0=new AbortController(),on=(k,f)=>addEventListener(k,f,{signal:end0.signal});box.className='fight';
+  const replay=!!week.fight?.outcome&&(!!params?.replay||week.fight.watched===false),before=replay?null:week.fight?.outcome||null;if(!before&&!replay&&!week.fight?.ready){setTimeout(()=>game.go('day'));return()=>{};}
+  let wk=read(week,state?.unit),outcome=week.fight.outcome||week.fight.expected,unlocked=week.earned||[];const cls=wk.cls,T=F.WORLD[cls],calm=game.calm,box=document.createElement('div'),end0=new AbortController(),on=(k,f)=>addEventListener(k,f,{signal:end0.signal});box.className='fight';
   const st=document.createElement('style');st.textContent=CSS;
   const out=sheet(1,1),hits=document.createElement('div'),live=document.createElement('p');hits.className='hits';live.setAttribute('aria-live','polite');out.setAttribute('role','img');box.append(st,out,hits,live);host.append(box);
   const g=out.getContext('2d'),play=Object.create(ScenePlayer.prototype);
@@ -208,7 +207,7 @@ async function open(host,game,params){
       const X=x+slide(t,-W);strip(g,X,y-13,w,24,e.gold?GOLDS.slice(1):KEY,{cut:9});if(e.muscle>=0&&A.muscles)for(let i=0;i<24;i++)g.drawImage(A.muscles,e.muscle*24+i,0,1,24,X+9+i,y-13-Math.round((i+9)*UP),1,24);const dx=e.muscle>=0&&A.muscles?39:14;slope(g,X+dx,y+5-Math.round(dx*UP),fit(e.name,w-dx-12,F.width(e.name,'sign')<=w-dx-12?'sign':'text'),F.width(e.name,'sign')<=w-dx-12?'sign':'text',e.gold?'#3c1c14':PALE,e.gold?null:INK);});}
   function intro(floor){const y=Math.min(H-98,floor+34),t=tick-S.introT;const m=loudWord(wk.name,m_(wk.name,40,W-20),PALES);strip(g,-10+slide(t,-W),y+4,W+20,32,KEY,{cut:0});g.drawImage(m,Math.round((W-m.width)/2)+slide(t,W),Math.round(y+11-m.height/2));
     if(t<4)return;const a=loudWord(S.count,32,PALES),b=S.unit,bw=F.width(b,'sign'),x=Math.round((W-a.width-bw-5)/2),Y=y+50;g.drawImage(a,x+slide(t-4,-W),Math.round(Y-a.height/2));slope(g,x+a.width+5+slide(t-4,-W),Y+6-Math.round(a.width*UP/2),b,'sign',PALE,INK);
-    if(t<8||H<330&&!next&&outcome!=='won')return;}
+    if(t<8||H<330&&outcome!=='won')return;}
   function notice(floor){const w=F.width(S.line,'sign')+40,x=(W-w)>>1,y=Math.min(H-60,floor+50);strip(g,x,y,w,24,S.bad?[RED[2],RED[1]]:DARK);slope(g,x+20,y+16,S.line,'sign',PALE);}
   function choices(floor){const y=Math.min(H-34-S.choose.length*29-13,floor+51);lower(g,cls,W,H,y);strip(g,-8,y-12,134,26,GOLDS.slice(1));big(g,12,y-4,'Quest reward',26,['#ffffff',PALE],'left');
     S.choose.forEach((c,i)=>{const w=Math.min(W-14,206),x=(W-w)>>1,Y=H-34-(S.choose.length-i)*29+17,o=c.all[c.n],l=c.label+': ',lw=F.width(l,'text'),t=fit(o.name,w-62),n=F.width(t,'text'),both=o.id&&lw+n<=w-62,X=x+((w-n-(both?lw:0))>>1);if(both)text(g,X,Y,l,'text',T.soft,INK);text(g,X+(both?lw:0),Y,t,'text',o.id?GOLD[2]:T.text,INK);});}
@@ -217,13 +216,13 @@ async function open(host,game,params){
     // name and title hang in the free sky over the beaten boss
     const h1=honor(),name=state?.user?.name&&short(state.user.name)+', '+h1,who=h1&&(F.width(name||h1,'text')<W*.62?name||h1:h1);if(who){const w=F.width(who,'text')+24;strip(g,W-w+4+slide(Math.max(0,t-3),W),28,w,19,GOLDS.slice(1),{cut:7});slope(g,W-w+15+slide(Math.max(0,t-3),W),41,who,'text','#3c1c14');}
     const part=o.n>=wk.all.length?1:wk.all.slice(0,o.n).reduce((a,e)=>a+e.volume,0)/Math.max(1,wk.all.reduce((a,e)=>a+e.volume,0));total(g,10,y+37,wk,part,slim?28:34);
-    const L=facts(wk,next).concat(gearLine()),col=i=>i===0&&won?'#8ce078':i===2?GOLD[2]:T.text,tw=loudWord(num(wk.kg||wk.reps||0),slim?28:34,PALES).width+34,wide=t=>F.width(t,'text'),right=(t,Y,c)=>slope(g,W-8-wide(t),Y-Math.round((W-8-wide(t))*UP),t,'text',c);
+    const L=facts(wk).concat(gearLine()),col=i=>i===0&&won?'#8ce078':i===2?GOLD[2]:T.text,tw=loudWord(num(wk.kg||wk.reps||0),slim?28:34,PALES).width+34,wide=t=>F.width(t,'text'),right=(t,Y,c)=>slope(g,W-8-wide(t),Y-Math.round((W-8-wide(t))*UP),t,'text',c);
     let Y=y+31;if(hw+wide(L[0])<W-6&&L.slice(1).every(t=>tw+wide(t)<W-10))L.forEach((t,i)=>{right(t,Y-(i?0:12),col(i));Y+=14;});
     else{Y=y+70;let x=10;L.forEach((t,i)=>{if(x>10&&x+wide(t)>W-8){x=10;Y+=15;}x+=slope(g,x,Y-Math.round((x-10)*UP),t,'text',col(i))+12;});Y+=5;}
     const y0=Math.max(y+74,Y+15),n=o.room=Math.max(0,Math.floor((H-40-y0)/17)+1),shown=wk.all.slice(0,o.n),top=o.top=cl(o.hand?o.top:shown.length-n,0,Math.max(0,shown.length-n));shown.slice(top,top+n).forEach((e,i)=>line(g,T,7,y0+i*17,W-14,e,o.hand||o.n>=wk.all.length&&tick-o.last>5?9:top+i===shown.length-1?Math.min(9,tick-o.last):9));
     if(wk.all.length>n&&o.n>=wk.all.length){const h=n*17-6,k=Math.max(8,Math.round(h*n/wk.all.length)),Y=y0-10+Math.round((h-k)*top/(wk.all.length-n));R(g,W-4,Y-Math.round(W*UP),2,k,T.metal[3]);}}
   const gear=n=>{const[a,b,c]=n.split('/');return a==='scheme'?Outfit.SCHEMES[b]?.name||b:Outfit.ITEMS[a]?.[b]?.find(i=>i[0]===c)?.[1]||c||n;};
-  const gearLine=()=>unlocked.length?[unlocked.length>1?unlocked.length+' new pieces':gear(unlocked[0])]:[],honor=()=>S.choose||next?'':titleOf(week);
+  const gearLine=()=>unlocked.length?[unlocked.length>1?unlocked.length+' new pieces':gear(unlocked[0])]:[],honor=()=>S.choose?'':titleOf(week);
   async function tally(quick){S.res={t:tick,n:quick?wk.all.length:0,last:-99,top:0};if(quick){S.res.t=-99;S.res.hand=true;return;}await wait(8);for(let i=0;i<wk.all.length&&!closed&&S.res&&S.res.n<wk.all.length;i++){S.res.n++;S.res.last=tick;if(view_==='fight')sound(wk.all[i].gold?'record':'strike');await wait(4);}if(S.res&&!S.res.hand){await wait(26);if(S.res&&!S.res.hand&&S.res.top){S.res.hand=true;while(S.res.top>0&&!closed){S.res.top--;await wait(2);}}}}
   // a longer list moves with the finger
   let grab=null;box.addEventListener('pointerdown',e=>{if(S.res&&view_==='fight')grab={y:e.clientY,top:S.res.top};});box.addEventListener('pointermove',e=>{if(!grab||!S.res)return;const d=Math.round((grab.y-e.clientY)/(17*u));if(d||S.res.hand){if(d)S.res.n=wk.all.length;S.res.hand=true;S.res.top=cl(grab.top+d,0,Math.max(0,wk.all.length-S.res.room));draw();}});for(const k of['pointerup','pointercancel'])on(k,()=>{grab=null;});box.addEventListener('wheel',e=>{if(!S.res||view_!=='fight')return;S.res.n=wk.all.length;S.res.hand=true;S.res.top=cl(S.res.top+Math.sign(e.deltaY),0,Math.max(0,wk.all.length-S.res.room));draw();},{passive:true});
@@ -262,27 +261,27 @@ async function open(host,game,params){
     h.flash=5;pose('hero',last?'lose':'hit');shake(last?16:9);fx('star',x,y,{big:true});burst(x,y,16,['#fffdf0','#f08058','#cc3c34']);dust(x,hf()[1],9,22);if(!last)to(h,{x:-14,k:-6},3);
     await wait(last?12:8);pose('boss','idle');to(b,{x:0,k:0},9,'both').then(()=>{b.front=0;});if(last)return wait(8);await to(h,{x:0,k:0},8);pose('hero','idle');}
   function victory(){const b=S.boss,h=S.hero;Object.assign(b,{pose:'down',x:0,y:0,k:0,squash:0});Object.assign(h,{after:1,k:0,aura:0,x:beside(A.boss).hero-hf()[0],y:0});if(h.pose!==poseOf(week))pose('hero',poseOf(week));S.ending='won';S.hud=false;S.sign='Victory';const P=prizes(week);S.due=next||week.pick?0:!!P.pose.length+!!P.title.length;widen(); // due: rows of the reward choice still to come
-    say(`Victory. You beat ${wk.name}. ${facts(wk,next).join(', ')}.`);}
+    say(`Victory. You beat ${wk.name}. ${facts(wk).join(', ')}.`);}
   async function won(){const b=S.boss,h=S.hero;S.hp=0;btns=[];put();S.sign='';S.line='';b.flash=6;for(let i=0;i<4;i++){fx('star',...target(i),{gold:true});burst(...target(i),8,GOLD);shake(6);await to(b,{k:i%2?-3:4,x:i%2?-2:3},4);}
     await to(b,{y:-14,k:0,x:0},5);await to(b,{y:0,squash:24},5,'in');b.pose='down';b.y=-14;b.squash=0;b.flash=3;await to(b,{y:0},4,'in');shake(16);dust(240,bf()[1]+4,26,96);S.hud=false;S.list=[];S.num=null;pose('hero','idle');to(h,{x:beside(A.boss).hero-hf()[0]},12,'both');await wait(8);
     h.after=1;pose('hero','win');sound('win',true);victory();await wait(16);finish();}
   // the pose and the title earned with this week's quests, one line each. The hero shows the pose while you choose
   const L_={pose:['Pose','Usual pose'],title:['Title','No title']};
-  function finish(){const P=prizes(week);if(outcome!=='won'||next||week.pick||!(P.pose.length+P.title.length)||closed){if(closed)return;fast=false;tally(!!before);return end();}fast=false;
+  function finish(){const P=prizes(week);if(outcome!=='won'||week.pick||!(P.pose.length+P.title.length)||closed){if(closed)return;fast=false;tally(!!before);return end();}fast=false;
     S.choose=['pose','title'].filter(k=>P[k].length).map(k=>({k,label:L_[k][0],all:[...P[k],{id:null,name:L_[k][1]}],n:0}));say('Quest reward. Choose what this week is remembered by.');
     const show=()=>{const c=S.choose.find(c=>c.k==='pose'),id=c&&c.all[c.n].id||'win';if(S.hero.pose!==id)pose('hero',id);},go=(c,d)=>{c.n=(c.n+d+c.all.length)%c.all.length;say(c.label+': '+c.all[c.n].name);show();draw();};
     btns=S.choose.flatMap((c,i)=>[-1,1].map(d=>({id:c.k+d,label:'',name:`${d<0?'Previous':'Next'} ${c.k}`,turn:d,at:(x,w)=>({x:d<0?x:x+w-26,y:H-34-(S.choose.length-i)*29,w:26}),f:()=>go(c,d)})));
     btns.push({id:'done',label:'Choose',main:true,f:()=>{const pick={pose:null,title:null};for(const c of S.choose)pick[c.k]=c.all[c.n].id;week.pick=pick;S.choose=null;try{if(!params?.week)game.rules?.pick?.(week.id,pick);}catch(e){console.error(e);}victory();tally();end();}});
     moves_(P.pose.map(p=>p.id));put();show();}
-  function defeat(){S.hud=false;S.list=[];S.ending='lost';S.sign='Defeat';if(wk.all.length)widen();S.line='';if(S.hero.pose!=='lose')pose('hero','lose');say(`Defeat. ${facts(wk,next).join(', ')}.`);}
+  function defeat(){S.hud=false;S.list=[];S.ending='lost';S.sign='Defeat';if(wk.all.length)widen();S.line='';if(S.hero.pose!=='lose')pose('hero','lose');say(`Defeat. ${facts(wk).join(', ')}.`);}
   async function lost(){const b=S.boss;btns=[];put();S.list=[];S.turn=0;S.num=null;S.bad=true;S.line=missing();say(S.line);await wait(26);await counter(true);for(let i=0;i<4;i++){await to(b,{y:-7},4);await to(b,{y:0},4,'in');shake(4);}await wait(8);sound('lose',true);defeat();await wait(4);fast=false;tally();end();}
   const missing=()=>many(Math.max(1,wk.need-wk.done),'workout')+' short';
-  const past=!next&&(before||replay),leave=()=>next?game.go(next):before||replay?game.go('week',{id:week.id}):game.go('home');
+  const past=before||replay,leave=()=>before||replay?game.go('week',{id:week.id}):game.go('home');
   function end(){fast=false;btns=S.ending==='won'?[{id:'done',label:past?'Back':'Done',dir:past?-1:0,f:leave},{id:'share',label:'Share',main:true,side:1,f:share}]:[{id:'done',label:past?'Back':'Continue',dir:past?-1:0,main:!past,f:leave}];put();}
   let left=week.fight.bossLeft||0;
   async function run(){S.sign=wk.name;await wait(5);await to(S.boss,{y:0},9,'in');shake(16);dust(bf()[0],bf()[1],20,60);S.boss.squash=14;await to(S.boss,{squash:0},8);S.intro=true;S.introT=tick;
-    S.count=next?String(wk.done):`${wk.done} of ${wk.need}`;S.unit=next?'in 7 days':(wk.need===1?'workout':'workouts');say(`${wk.name}. ${S.count} ${S.unit}.`);await press('Fight',{stay:true,glow:true});if(closed)return;
-    if(replay){if(!next)game.rules?.watched?.(week.id);}
+    S.count=`${wk.done} of ${wk.need}`;S.unit=wk.need===1?'workout':'workouts';say(`${wk.name}. ${S.count} ${S.unit}.`);await press('Fight',{stay:true,glow:true});if(closed)return;
+    if(replay){game.rules?.watched?.(week.id);}
     else if(!params?.week){try{const r=game.rules.fight();outcome=r.outcome;unlocked=r.unlocked||[];if(r.week){week.fight=r.week.fight;week.prizes=r.week.prizes;week.pick=r.week.pick;left=r.week.fight.bossLeft||0;}}catch(e){if(e.code!=='already-fought'){console.error(e);return leave();}}}
     if(A.busy&&!A.sets.attack2){S.intro=false;S.line='Get ready';await Promise.race([A.start,new Promise(ok=>setTimeout(ok,6000))]);if(closed)return;}
     S.intro=false;S.hud=true;S.line='';btns=[{id:'skip',label:'Skip',f:hurry}];put();for(let i=0;i<wk.done&&!closed;i++)await round(wk.rounds[i],i);if(closed)return;await(outcome==='won'?won():lost());}
