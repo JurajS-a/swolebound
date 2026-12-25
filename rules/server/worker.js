@@ -10,9 +10,11 @@ const AUTHORIZE='https://hevy.com/oauth/authorize',TOKEN='https://hevy.com/api/t
 const DAY=864e5,WEEK=7*DAY,MONTH=30*DAY,YEAR=365*DAY,MAXSAVE=1_500_000,CALLS=22; // CALLS: requests to Hevy in one go, the free plan allows 50 of everything
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const token=()=>hex(crypto.getRandomValues(new Uint8Array(32))),digest=async t=>hex(await crypto.subtle.digest('SHA-256',enc.encode(t)));
+// Cloudflare marks a tag weak (W/"..") when it compresses the answer, and the browser sends it back like that
+const plain=t=>(t||'').replace(/^W\//,'').replace(/"/g,'');
 const cookie=(req,name)=>(req.headers.get('cookie')||'').split(/;\s*/).map(c=>c.split('=')).find(c=>c[0]===name)?.[1]||null;
 const setCookie=(name,value,age)=>`${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round(age/1000)}`;
-const say=(status,o,headers={})=>new Response(o===null?null:typeof o==='string'?o:JSON.stringify(o),{status,headers:{'content-type':'application/json','cache-control':'no-store',...headers}});
+const say=(status,o,headers={})=>new Response(o===null?null:typeof o==='string'?o:JSON.stringify(o),{status,headers:{'content-type':'application/json','cache-control':'no-store, no-transform',...headers}});
 const go=(url,...cookies)=>{const h=new Headers({location:url,'cache-control':'no-store'});for(const c of cookies)h.append('set-cookie',c);return new Response(null,{status:302,headers:h});};
 // why: a short reason for a failure, shown to the player and in /auth/last. Never a token, a name or an id
 const trouble=(code,why)=>Object.assign(new Error(why||code),{hevy:code,why});
@@ -138,7 +140,7 @@ export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
     if(p==='/auth/leave'&&req.method==='POST'){if(s)await(url.searchParams.get('erase')==='1'?erase(s.P.user):q('DELETE FROM sessions WHERE id=?',s.key).run());return say(200,{ok:true},{'set-cookie':setCookie('sb','',0)});}
     if(!s)return say(401,{error:'signed-out',why:cookie(req,'sb')?'session-unknown':'session-cookie-missing'});const P=s.P,more=s.fresh?{'set-cookie':s.fresh}:{};
     if(p==='/api/workouts'&&req.method==='GET'){
-      const S=JSON.parse(P.sync||'null'),tag=`"${P.tag}"`;if(S?.synced&&req.headers.get('if-none-match')===tag)return new Response(null,{status:304,headers:{etag:tag,...more}});
+      const S=JSON.parse(P.sync||'null'),tag=`"${P.tag}"`;if(S?.synced&&plain(req.headers.get('if-none-match'))===String(P.tag))return new Response(null,{status:304,headers:{etag:tag,...more}});
       const L=S?.synced?(await q('SELECT data FROM workouts WHERE user=?',P.user).all()).results:[];
       return say(200,`{"user":${P.info||'null'},"synced":${S?.synced||'null'},"templates":${P.templates||'{}'},"workouts":[${L.map(r=>r.data).join()}]}`,{etag:tag,...more});
     }
@@ -147,8 +149,9 @@ export function create(env,fetcher=(...a)=>fetch(...a),clock=()=>Date.now()){
       if(req.method==='GET')return P.save?say(200,P.save,{etag:`"${P.savetag}"`,...more}):say(404,{error:'no-save'},more);
       if(req.method!=='PUT')return say(405,{error:'method'});
       const text=await req.text();if(text.length>MAXSAVE)return say(413,{error:'too-big'});try{if(!Array.isArray(JSON.parse(text).past))throw 0;}catch{return say(400,{error:'not-a-save'});}
-      const old=(req.headers.get('if-match')||'').replace(/"/g,'')||null,tag=(await digest(text)).slice(0,24);
-      const r=await q('UPDATE players SET save=?,savetag=? WHERE user=? AND savetag IS ?',text,tag,P.user,old).run();return changes([r])?say(200,{ok:true},{etag:`"${tag}"`,...more}):say(412,{error:'save-newer'});
+      const old=plain(req.headers.get('if-match'))||null,tag=(await digest(text)).slice(0,24);
+      const r=await q('UPDATE players SET save=?,savetag=? WHERE user=? AND savetag IS ?',text,tag,P.user,old).run();// the same text already there: an earlier try got through and only its answer was lost
+      return changes([r])||old&&(await player(P.user))?.savetag===tag?say(200,{ok:true},{etag:`"${tag}"`,...more}):say(412,{error:'save-newer'});
     }
     return say(404,{error:'unknown'});
   }

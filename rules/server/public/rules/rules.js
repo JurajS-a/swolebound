@@ -182,7 +182,7 @@ function buildWeek(week,H,now,unit){
     if(L.length){const own=zeros(),help=zeros();for(const w of L)for(const m of MUSCLES){own[m]+=w.own[m];help[m]+=w.help[m];}
       trained={...trained};for(const m of trainedBy(own,help)){trained[m]++;muscles[m].times++;muscles[m].days.push(d);}}
     // the goal leaves room for some rest days (4 when grinding). Empty days are rest days as long as there is room, after that they are missed
-    const status=L.length?'trained':date>today?'future':pressed?'rest':date===today?'open':room>0?'rest':'missed';if(status==='rest'&&!pressed)room--;
+    const gone=date<today&&!!week.had?.includes(date),status=L.length?'trained':date>today?'future':gone?'missed':pressed?'rest':date===today?'open':room>0?'rest':'missed';if(status==='rest'&&!pressed)room--;
     return{day:d,date,status,auto:status==='rest'&&!pressed,scene:d<7&&status==='rest'?restScene(week.cls,d):`${week.cls}-day${d}`,workouts:L.map(w=>w.id),late:L.some(w=>w.late),levels:cap(trained)};
   });
   for(const w of show)for(const x of w.ex){
@@ -229,16 +229,19 @@ function create(opt){
   const R=()=>opt.rewards||root.Rewards||{LIST:[],BY:{},have:()=>0,unlocked:()=>[]};
   let save=blank(),data=null,problem=null,user=null,cache=null,turn=0,writing=Promise.resolve(),saveProblem=null;
   const T=()=>+now(),unit=()=>user?.weight_unit==='lbs'?'lbs':'kg';
-  function keep(){turn++;const text=JSON.stringify(save),u=user?.id;writing=writing.then(()=>store.write(text,u)).then(()=>{saveProblem=null;},e=>{saveProblem=String(e&&e.message||e);});return writing;}
+  function keep(){turn++;const text=JSON.stringify(save),u=user?.id;writing=writing.then(()=>store.write(text,u)).then(()=>{saveProblem=null;},e=>{saveProblem=String(e&&(e.code||e.message)||e);});return writing;}
   async function pull(how){try{const d=await source[how]();data=d;user=d.user||null;problem=d.problem||null;}catch(e){problem=String(e&&(e.code||e.message)||e);}turn++;}
   async function load(){
     await pull('load');const text=opt.save?typeof opt.save==='string'?opt.save:JSON.stringify(opt.save):await store.read(user?.id),given=!!opt.save;opt.save=null;save=blank();
     if(text){let s=null;try{s=JSON.parse(text);}catch{}
       if(s&&s.v>1)fail('newer-save','This save was made by a newer version of the game.');
       if(s&&s.v===1&&Array.isArray(s.past))save={...blank(),...s,past:s.past.map(w=>({quests:[w.quest],prizes:{titles:[],poses:[]},...picked(null),...w}))};else await store.write(text,(user?.id||'')+'-broken');}
-    turn++;if(given)keep();return state();
+    turn++;if(given)keep();remember();return state();
   }
-  const refresh=async()=>{await pull('refresh');return state();};
+  // which days of the running week have held a workout, kept in the save so that a deletion in Hevy can be told from a rest day
+  function remember(){if(!save.week||save.week.fought||!data||problem)return;const{week}=view(),w=save.week;if(!week||!w||w.fought)return;
+    const had=new Set(w.had),n=had.size;for(const d of week.days)if(d.status==='trained')had.add(d.date);if(had.size>n){w.had=[...had].sort();keep();}}
+  const refresh=async()=>{await pull('refresh');if(saveProblem&&saveProblem!=='save-newer')keep();remember();return state();};
   source.listen?.(async()=>{const s=await refresh();opt.onChange?.(s);}); // a workout arrived by itself
   function view(){ // everything, worked out again after any change and once a minute
     const t=T(),id=`${turn}|${Math.floor(t/6e4)}`;if(cache?.id===id)return cache;
@@ -290,7 +293,7 @@ function create(opt){
     const s=state();if(s.phase==='travel')fail('week-running');if(s.phase==='boss')fail('fight-first');if(!s.canStart)fail('too-early');
     const p=plan(type,hero?.cls,quest);if(boss&&!BOSSES.some(b=>b.id===boss&&b.cls===hero.cls))fail('unknown-boss');
     allowed(hero,s);
-    save.week={id:p.id,start:p.id,tz:zone,type,cls:hero.cls,hero:clone(hero),boss:boss||p.boss,quests:p.quests,rests:[]};save.seen=null;keep();return state();
+    save.week={id:p.id,start:p.id,tz:zone,type,cls:hero.cls,hero:clone(hero),boss:boss||p.boss,quests:p.quests,rests:[]};save.seen=null;keep();remember();return state();
   }
   // change gear, colors or hair during the week, until the fight. Everything else about the hero stays as it began
   function dress(o={}){
@@ -330,7 +333,10 @@ function create(opt){
     if(w.goal.met)add('goal',{kind:'goal',goal:w.goal});for(const r of w.earned)add('unlock:'+r,{kind:'unlock',reward:r});return L;
   }
   function news(){const{week}=view();if(!week)return[];const s=save.seen?.week===week.id?save.seen:{keys:[],levels:{}},k=new Set(s.keys);
-    return facts(week).filter(f=>f.kind==='level'?f.to>(s.levels[f.muscle]||0):!k.has(f.key)).map(({key,...f})=>f.kind==='level'?{...f,from:s.levels[f.muscle]||0}:f);}
+    let N=facts(week).filter(f=>f.kind==='level'?f.to>(s.levels[f.muscle]||0):!k.has(f.key));
+    const late=new Set(week.workouts.filter(w=>w.late).map(w=>w.id)),quiet=N.some(f=>f.kind==='late')&&!N.some(f=>f.kind==='workout');
+    N=N.filter(f=>f.kind==='day'||!quiet&&f.kind!=='late'&&!(f.kind==='pr'&&late.has(f.pr.workout)));
+    return N.map(({key,...f})=>f.kind==='level'?{...f,from:s.levels[f.muscle]||0}:f);}
   function seen(){const{week}=view();if(!week)return;const old=save.seen?.week===week.id?save.seen.keys:[];save.seen={week:week.id,levels:{...week.levels},keys:[...new Set([...old,...facts(week).map(f=>f.key)])]};keep();}
   return{load,refresh,state,quests:choices,offer,start,dress,rest,fight,pick,watched,news,seen,
     unlockAll(on=true){save.all=!!on;keep();return state();},

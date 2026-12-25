@@ -20,24 +20,28 @@ function source({base='',fetch:get=(...a)=>root.fetch(...a),memory=root.localSto
   // ask Hevy itself, for workouts that were edited or deleted. The very first time this reads everything, in steps
   function sync(){return busy??=(async()=>{for(let n=0,bad=0;n<400;n++){let j;try{j=await(await call('/api/sync',{method:'POST'})).json();bad=0;}catch(e){if(e.code!=='busy'||++bad>6)throw e;await wait(MIN);continue;}onProgress(j.progress);if(!j.more)break;}checked=clock();return read();})().finally(()=>{busy=null;});}
   const out=trouble=>({workouts:(data?.workouts||[]).map(unpack),templates:data?.templates||{},user:data?.user||null,synced:data?.synced,problem:trouble});
-  const recheck=()=>{if(clock()-checked>5*MIN)sync().then(()=>tell?.(),()=>{});};
+  const recheck=(age=5*MIN)=>{if(clock()-checked>age)sync().then(()=>tell?.(),()=>{});};
   async function load(){
     try{await read();if(!data)await sync();else recheck();if(!data)throw problem('hevy-error');return out(null);}
     catch(e){if(e.code==='signed-out')throw e;if(!data)try{({tag,data}=JSON.parse(memory?.getItem(key))||{});}catch{}if(data)return out(e.code||'hevy-error');data=null;tag=null;throw e;}
   }
   function forget(){data=null;tag=null;checked=0;try{memory?.removeItem(key);}catch{}} // Hevy's terms: nothing stays when the connection ends
-  const look=()=>{if(root.document?.hidden)return;read().then(news=>{if(news)tell?.();recheck();},()=>{});};
-  function listen(f){const first=!tell;tell=f;if(first&&root.document){root.document.addEventListener('visibilitychange',look);root.setInterval(look,MIN);}}
+  const look=age=>{if(root.document?.hidden)return;read().then(news=>{if(news)tell?.();recheck(age);},()=>{});};
+  function listen(f){const first=!tell;tell=f;if(first&&root.document){// coming back to the game asks Hevy again soon: a workout deleted or edited there sends no message
+      root.document.addEventListener('visibilitychange',()=>look(MIN/4));root.addEventListener?.('focus',()=>look(MIN/4));root.setInterval(()=>look(),MIN);}}
   // for the Disconnect button: signs out everywhere and deletes everything the game knows
   async function leave(){await call('/auth/leave?erase=1',{method:'POST'});forget();}
   return{load,refresh:load,listen,look,forget,leave};
 }
 // the save on our server, so it follows the Hevy account to every device
-function store({url='/api/save',fetch:get=(...a)=>root.fetch(...a)}={}){
+function store({url='/api/save',fetch:get=(...a)=>root.fetch(...a),wait=t=>new Promise(r=>setTimeout(r,t))}={}){
   let tag=null;
   return{async read(){const r=await get(url,{credentials:'same-origin'});if([401,404].includes(r.status)){tag=null;return null;}if(!r.ok)throw problem('save-error');tag=r.headers.get('etag');return r.text();},
-    async write(text,id){if(id?.endsWith('-broken'))return;const r=await get(url,{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json',...(tag?{'if-match':tag}:{})},body:text});
-      if(r.status===412)throw problem('save-newer','The game was played on another device. Reload the page.');if(!r.ok)throw problem('save-error');tag=r.headers.get('etag');}};
+    async write(text,id){if(id?.endsWith('-broken'))return;
+      // a failed save tries again by itself; only then is the player told
+      for(let n=0;;n++){let r;try{r=await get(url,{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json',...(tag?{'if-match':tag}:{})},body:text});}catch{r=null;}
+        if(r?.ok){tag=r.headers.get('etag');return;}if(r?.status===412)throw problem('save-newer','The game was played on another device. Reload the page.');
+        if(n>=3||r&&r.status<500&&r.status!==429)throw problem('save-error');await wait(1000*3**n);}}};
 }
 const api={source,store,pack,unpack,small};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Hevy=api;

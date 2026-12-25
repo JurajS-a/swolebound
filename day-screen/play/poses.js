@@ -12,10 +12,9 @@ const FLEX={
  calves:m({turn:168,root:[0,.75,0],free:1,footL:[-.75,.95,0,176,32],footR:[.75,.95,0,184,32],armL:{u:[-.72,-.66,.05],f:[.62,-.55,.10]},armR:{u:[.72,-.66,.05],f:[-.62,-.55,.10]}})};
 const BIG={px:13,W:256,H:312,yaw:24},SMALL={px:6.35,W:240,H:200,yaw:24};
 const TURN=24; // steps of 15 degrees
-const bare=(h,...x)=>x.includes(h.extra)?{...h,extra:'none'}:h; // what covers the back comes off, so the muscles show
 window.DayPoses={TURN,
  idle:(h,l,i)=>[h,l,{...BIG,pose:'idle',frame:i,zones:true}],
- turn:(h,l,i)=>[bare(h,'cape','pelt'),l,{...BIG,pose:'idle',frame:0,yaw:24+i*360/TURN,zones:true}],
+ turn:(h,l,i)=>[h,l,{...BIG,pose:'idle',frame:0,yaw:24+i*360/TURN,zones:true}],
  small:(h,l,pose,i)=>[h,l,{...SMALL,pose,frame:i}],
  // growing from a to b: the old size, a deep breath, too big for a moment, the new size
  flex:(h,l,m,i,a,b)=>[m==='back'||m==='calves'?{...h,extra:'none'}:h,b>a?{...l,[m]:[a,a+(b-a)*.6,Math.min(3,b+.55),b][i]}:l,{...BIG,pose:FLEX[m],frame:0}]};

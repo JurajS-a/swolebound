@@ -48,7 +48,6 @@ let foe=null;if(last())fetch(`bosses/${w.boss.id}/boss.json`).then(r=>r.json()).
 const queue=[];let cur=null;const GREEN={fill:['#8ce078','#48b858','#34a048','#34a048'],ink:'#0c3c20',word:['#ffffff','#f4ffe0']},GOLD={fill:['#fce088','#e0a838','#c88c30','#c88c30'],ink:'#4c2414',word:['#ffffff','#fff6d8']},CLASS={fill:[KEY[3],KEY[2],KEY[1],KEY[1]],ink:KEY[0],word:PALE};
 function hear(){st.wish=null;const N=rules.news();rules.seen();const add=(big,small,tone,sound)=>queue.push({big,small,tone,sound}),W=N.filter(n=>n.kind==='workout'),grew=Object.fromEntries(N.filter(n=>n.kind==='level').map(n=>[n.muscle,[n.from,n.to]]));
   if(W.length){const L=W.map(n=>n.workout);add(['Workout','complete'],`${many(sum(L,'sets'),'set')}, ${kg(sum(L,'kg'))}`,GREEN,'train');}
-  for(const n of N)if(n.kind==='late'&&!n.workout.tooLate)add(['Workout','complete'],`Counted for day ${n.workout.day}`,GREEN,'train');
   const list=[...new Set([...(W.length?st.fed:[]),...Object.keys(grew)])];const big=!stance();if(list.length&&!game.calm&&big)queue.push({show:list,grew});
   for(const n of N){if(n.kind==='pr')add(['New PR'],short(n.pr.exercise),GOLD,'record');if(n.kind==='goal')add(['Goal','reached'],count(),GREEN,'quest');
     if(n.kind==='quest')add(['Quest','done'],n.quest.title,CLASS,'quest');if(n.kind==='secret-open')add(['Secret','quest'],'It just appeared',CLASS,'quest');if(n.kind==='secret')add(['Secret','done'],n.quest.title,GOLD,'quest');if(n.kind==='unlock')add(['Unlocked'],prize(n.reward),GOLD,'quest');}

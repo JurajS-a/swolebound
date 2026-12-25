@@ -131,3 +131,11 @@ test('a workout that arrives by itself updates the running game',async()=>{let t
 test('trained on three of seven days counts as three',async()=>{const w=world();await w.g.load();await w.at(1);w.g.start({type:'beast',hero:hero()});
   w.add(1,23,b());w.add(2,0.2,sq());w.add(2,18,sq());w.add(4,12,b());const s=await w.at(5);A.equal(s.week.goal.done,3);A.deepEqual(s.week.days.slice(0,4).map(d=>d.status==='trained'),[true,true,false,true]);});
 test('a workout from earlier on the day the hero is made counts for day 1',async()=>{const w=world();w.add(1,6,b());await w.g.load();await w.at(1,20);const s=w.g.start({type:'grinding',hero:hero()});A.equal(s.week.days[0].status,'trained');A.equal(s.week.goal.done,1);});
+
+test('deleted in Hevy: a past day shows as missed, today goes back to open; the record goes with it',async()=>{const w=await begun();w.add(1,9,b());await w.at(1,12);let s=await w.at(2);A.equal(s.week.goal.done,1);
+  w.add(2,9,sq());s=await w.at(2,11);A.equal(s.week.goal.done,2);w.list.pop();s=await w.at(2,12);A.equal(s.week.days[1].status,'open');A.equal(s.week.goal.done,1);
+  w.list.pop();s=await w.at(3);A.equal(s.week.days[0].status,'missed');A.equal(s.week.days[1].status,'missed');A.equal(s.week.goal.done,0);A.equal(s.week.levels.chest,0);
+  const again=w.make();await again.load();A.equal(again.state().week.days[0].status,'missed','also after closing the game');});
+test('a workout put in later for an earlier day counts without any announcement',async()=>{const w=await begun();await w.at(3);w.g.news();w.g.seen();w.add(1,9,b(),{saved:[3,11]});const s=await w.at(3,12);
+  A.equal(s.week.days[0].status,'trained');A.equal(s.week.goal.done,1);A.deepEqual(w.g.news().filter(n=>n.kind!=='day'),[]);
+  w.g.seen();w.add(3,13,sq());await w.at(3,15);const k=w.g.news().map(n=>n.kind);A.ok(k.includes('workout'));A.ok(!k.includes('late'));});
