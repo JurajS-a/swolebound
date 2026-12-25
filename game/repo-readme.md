@@ -19,6 +19,6 @@ Your Hevy workouts build a pixel art hero and beat a boss every week. Made for t
     node game/standin.mjs rules/server/public           # http://localhost:4172, with a stand-in for Hevy (Node 22+)
     node --test rules/test/
 
-Cloudflare deploys from `rules/server` (`wrangler deploy`). The database is made on the first deploy. The one secret, `HEVY_CLIENT_SECRET`, is set in the Cloudflare dashboard and is never in this repository.
+Cloudflare deploys from the top folder (`wrangler deploy`). The database is made on the first deploy. The one secret, `HEVY_CLIENT_SECRET`, is set in the Cloudflare dashboard and is never in this repository.
 
 Licences: [LICENSES.md](LICENSES.md).

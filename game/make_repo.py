@@ -30,4 +30,9 @@ for r,f in keep.items():
     os.makedirs(os.path.dirname(f'{OUT}/{r}'),exist_ok=True);shutil.copy2(f,f'{OUT}/{r}')
 shutil.copy(HERE+'/repo-readme.md',OUT+'/README.md')
 open(OUT+'/.gitignore','w').write('node_modules/\n.wrangler/\n.dev.vars\n__pycache__/\n')
+# at the top of the repository too, so Cloudflare deploys with no settings to change
+w=open(ROOT+'/rules/server/wrangler.toml').read()
+for a,b in (('main = "worker.js"','main = "rules/server/worker.js"'),('"./public"','"./rules/server/public"')):
+    assert a in w;w=w.replace(a,b)
+open(OUT+'/wrangler.toml','w').write(w);open(OUT+'/package.json','w').write(open(ROOT+'/rules/server/package.json').read().replace('  "type": "module",\n',''))  # "module" up here would break the plain scripts
 subprocess.run([sys.executable,OUT+'/game/build.py',OUT+'/rules/server/public','--real'],check=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
