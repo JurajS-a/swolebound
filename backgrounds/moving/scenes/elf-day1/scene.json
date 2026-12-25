@@ -1,0 +1,88 @@
+{
+ "name": "elf-day1",
+ "title": "The stilt village",
+ "cls": "elf",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "forest.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "forest-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 34,
+   "w": 480,
+   "h": 446,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "mist.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 2.2
+  },
+  {
+   "src": "houses.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "walkway.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "walkway-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 0,
+   "w": 480,
+   "h": 480,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "leaf.png",
+   "kind": "drift",
+   "w": 4,
+   "h": 3,
+   "n": 4,
+   "fps": 5,
+   "items": [
+    {
+     "x": 300,
+     "y": 40,
+     "vx": -9,
+     "vy": 11
+    },
+    {
+     "x": 420,
+     "y": 260,
+     "vx": -12,
+     "vy": 9
+    },
+    {
+     "x": 180,
+     "y": 330,
+     "vx": -8,
+     "vy": 12
+    }
+   ]
+  }
+ ]
+}

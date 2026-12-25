@@ -1,0 +1,49 @@
+{
+ "name": "elf-rest3",
+ "title": "Hanging camp, high heath",
+ "cls": "elf",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "sky.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "clouds1.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 1.6
+  },
+  {
+   "src": "heath.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "camp.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "camp-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 6,
+   "w": 480,
+   "h": 474,
+   "cols": 4,
+   "n": 16,
+   "fps": 8
+  }
+ ]
+}

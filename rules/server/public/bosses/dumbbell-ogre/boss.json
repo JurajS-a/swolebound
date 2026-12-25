@@ -1,0 +1,106 @@
+{
+ "id": "dumbbell-ogre",
+ "name": "Dumbbell Ogre",
+ "cls": "knight",
+ "at": [
+  270,
+  338
+ ],
+ "shade": {
+  "stand": [
+   [
+    -14,
+    -4,
+    34,
+    7
+   ],
+   [
+    30,
+    -1,
+    36,
+    7
+   ],
+   [
+    16,
+    -3,
+    50,
+    6
+   ]
+  ],
+  "down": [
+   [
+    -8,
+    -10,
+    92,
+    9
+   ],
+   [
+    60,
+    -2,
+    32,
+    6
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 270,
+  "h": 240,
+  "foot": [
+   146,
+   230
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 270,
+  "h": 240,
+  "foot": [
+   146,
+   230
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 270,
+  "h": 240,
+  "foot": [
+   146,
+   230
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 270,
+  "h": 240,
+  "foot": [
+   146,
+   230
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   13,
+   111,
+   72
+  ]
+ }
+}

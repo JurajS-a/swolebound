@@ -1,0 +1,88 @@
+{
+ "id": "skull-crusher",
+ "name": "Skull Crusher",
+ "cls": "knight",
+ "at": [
+  262,
+  338
+ ],
+ "shade": {
+  "stand": [
+   [
+    2,
+    -3,
+    54,
+    8
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 360,
+  "h": 255,
+  "foot": [
+   220,
+   240
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 360,
+  "h": 255,
+  "foot": [
+   220,
+   240
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 360,
+  "h": 255,
+  "foot": [
+   220,
+   240
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 360,
+  "h": 255,
+  "foot": [
+   220,
+   240
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   24,
+   111,
+   72
+  ]
+ }
+}

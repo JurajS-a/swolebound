@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SwoleBound</title>
+<meta name="claude:search" content="A pixel art workout adventure game for a phone held upright. Make an elf, knight or pirate, choose a weekly workout goal, watch the hero's muscles grow with every workout, travel through a new scene each day and fight a gym-themed boss at the end of the week. Runs on made-up workouts.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:GrenzeUI;src:url(game/grenze-600.woff) format("woff");font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#10101a;overflow:hidden;overscroll-behavior:none}
+#stage,#cover,#first{position:fixed;inset:0;height:100dvh}
+#demo{position:fixed;inset:0 0 auto;height:32px;z-index:6;display:flex;align-items:center;justify-content:center;gap:12px;background:#191824;color:#f0c868;font:600 16px/1 GrenzeUI,Georgia,serif}
+#demo button{height:32px;padding:0 6px;border:0;background:none;color:#fff6dc;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.demo #stage{top:32px;height:calc(100dvh - 32px)}
+#cover{pointer-events:none;z-index:5}
+#cover canvas{position:absolute;image-rendering:pixelated}
+#first{display:grid;place-items:center;color:#f0c868;font:600 18px Georgia,serif;text-align:center;padding:24px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="demo" hidden><span>Demo</span><button type="button" id="to-connect">Connect with Hevy</button></div>
+<div id="stage"></div><div id="cover" aria-hidden="true"></div><div id="first" role="status">Loading</div>
+<!--parts-->
+<script src="game/shell.js"></script>
+</body></html>

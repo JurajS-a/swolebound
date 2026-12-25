@@ -1,0 +1,88 @@
+{
+ "id": "kraken-a-sweat",
+ "name": "Kraken a Sweat",
+ "cls": "pirate",
+ "at": [
+  250,
+  340
+ ],
+ "shade": {
+  "stand": [
+   [
+    4,
+    -4,
+    74,
+    9
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 310,
+  "h": 225,
+  "foot": [
+   160,
+   210
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 310,
+  "h": 225,
+  "foot": [
+   160,
+   210
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 310,
+  "h": 225,
+  "foot": [
+   160,
+   210
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 310,
+  "h": 225,
+  "foot": [
+   160,
+   210
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   25,
+   111,
+   72
+  ]
+ }
+}

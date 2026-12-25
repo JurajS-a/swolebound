@@ -1,0 +1,112 @@
+{
+ "name": "knight-day3",
+ "title": "The old battlefield",
+ "cls": "knight",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "sky.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "clouds1.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 2.2
+  },
+  {
+   "src": "clouds2.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 4
+  },
+  {
+   "src": "rook.png",
+   "kind": "drift",
+   "w": 11,
+   "h": 6,
+   "n": 4,
+   "fps": 6,
+   "items": [
+    {
+     "x": 300,
+     "y": 180,
+     "vx": 8,
+     "vy": 0
+    },
+    {
+     "x": 322,
+     "y": 172,
+     "vx": 9,
+     "vy": 0
+    },
+    {
+     "x": 340,
+     "y": 186,
+     "vx": 8,
+     "vy": 0
+    },
+    {
+     "x": 316,
+     "y": 194,
+     "vx": 9,
+     "vy": 0
+    }
+   ]
+  },
+  {
+   "src": "hills.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "hills-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 250,
+   "w": 480,
+   "h": 60,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "battlefield.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "battlefield-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 182,
+   "w": 480,
+   "h": 298,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "rain-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 1,
+   "w": 480,
+   "h": 479,
+   "cols": 4,
+   "n": 16,
+   "fps": 12
+  }
+ ]
+}

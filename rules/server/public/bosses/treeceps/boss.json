@@ -1,0 +1,88 @@
+{
+ "id": "treeceps",
+ "name": "Treeceps",
+ "cls": "elf",
+ "at": [
+  262,
+  338
+ ],
+ "shade": {
+  "stand": [
+   [
+    2,
+    -2,
+    54,
+    9
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 300,
+  "h": 230,
+  "foot": [
+   170,
+   214
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 300,
+  "h": 230,
+  "foot": [
+   170,
+   214
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 300,
+  "h": 230,
+  "foot": [
+   170,
+   214
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 300,
+  "h": 230,
+  "foot": [
+   170,
+   214
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   19,
+   110,
+   72
+  ]
+ }
+}

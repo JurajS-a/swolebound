@@ -1,0 +1,119 @@
+{
+ "name": "knight-day1",
+ "title": "The last farm",
+ "cls": "knight",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "sky.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "clouds-high.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 1.6
+  },
+  {
+   "src": "clouds-far.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 1
+  },
+  {
+   "src": "rook.png",
+   "kind": "drift",
+   "w": 11,
+   "h": 6,
+   "n": 4,
+   "fps": 6,
+   "items": [
+    {
+     "x": 60,
+     "y": 150,
+     "vx": 11,
+     "vy": 0
+    },
+    {
+     "x": 36,
+     "y": 158,
+     "vx": 11,
+     "vy": 0
+    },
+    {
+     "x": 44,
+     "y": 143,
+     "vx": 11,
+     "vy": 0
+    }
+   ]
+  },
+  {
+   "src": "clouds-near.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 2.6
+  },
+  {
+   "src": "fields.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "fields-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 285,
+   "w": 480,
+   "h": 41,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "windmill.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "windmill-move.png",
+   "kind": "frames",
+   "x": 127,
+   "y": 178,
+   "w": 71,
+   "h": 72,
+   "cols": 4,
+   "n": 24,
+   "fps": 6
+  },
+  {
+   "src": "roadside.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "roadside-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 251,
+   "w": 480,
+   "h": 229,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  }
+ ]
+}

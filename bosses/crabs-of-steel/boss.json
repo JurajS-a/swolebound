@@ -1,0 +1,88 @@
+{
+ "id": "crabs-of-steel",
+ "name": "Crabs of Steel",
+ "cls": "pirate",
+ "at": [
+  252,
+  338
+ ],
+ "shade": {
+  "stand": [
+   [
+    0,
+    -7,
+    98,
+    13
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 330,
+  "h": 210,
+  "foot": [
+   176,
+   190
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 330,
+  "h": 210,
+  "foot": [
+   176,
+   190
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 330,
+  "h": 210,
+  "foot": [
+   176,
+   190
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 330,
+  "h": 210,
+  "foot": [
+   176,
+   190
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   26,
+   111,
+   72
+  ]
+ }
+}

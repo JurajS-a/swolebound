@@ -1,0 +1,88 @@
+{
+ "id": "captain-peg-day",
+ "name": "Captain Peg Day",
+ "cls": "pirate",
+ "at": [
+  262,
+  338
+ ],
+ "shade": {
+  "stand": [
+   [
+    2,
+    -3,
+    46,
+    7
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 334,
+  "h": 250,
+  "foot": [
+   198,
+   238
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 334,
+  "h": 250,
+  "foot": [
+   198,
+   238
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 334,
+  "h": 250,
+  "foot": [
+   198,
+   238
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 334,
+  "h": 250,
+  "foot": [
+   198,
+   238
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   29,
+   110,
+   72
+  ]
+ }
+}

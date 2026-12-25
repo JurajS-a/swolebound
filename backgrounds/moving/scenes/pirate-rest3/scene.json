@@ -1,0 +1,60 @@
+{
+ "name": "pirate-rest3",
+ "title": "Deck camp, smoking island",
+ "cls": "pirate",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "sky.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "clouds1.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 1.4
+  },
+  {
+   "src": "island.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "island-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 0,
+   "w": 480,
+   "h": 480,
+   "cols": 4,
+   "n": 16,
+   "fps": 6
+  },
+  {
+   "src": "deck.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "deck-move.png",
+   "kind": "frames",
+   "x": 163,
+   "y": 226,
+   "w": 176,
+   "h": 157,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  }
+ ]
+}

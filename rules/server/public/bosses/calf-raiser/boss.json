@@ -1,0 +1,88 @@
+{
+ "id": "calf-raiser",
+ "name": "The Calf Raiser",
+ "cls": "elf",
+ "at": [
+  258,
+  340
+ ],
+ "shade": {
+  "stand": [
+   [
+    0,
+    -3,
+    74,
+    10
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 330,
+  "h": 255,
+  "foot": [
+   190,
+   240
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 330,
+  "h": 255,
+  "foot": [
+   190,
+   240
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 330,
+  "h": 255,
+  "foot": [
+   190,
+   240
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 330,
+  "h": 255,
+  "foot": [
+   190,
+   240
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   21,
+   111,
+   72
+  ]
+ }
+}

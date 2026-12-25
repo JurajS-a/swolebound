@@ -1,0 +1,88 @@
+{
+ "id": "hamstringer",
+ "name": "The Hamstringer",
+ "cls": "elf",
+ "at": [
+  258,
+  336
+ ],
+ "shade": {
+  "stand": [
+   [
+    0,
+    -6,
+    96,
+    15
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 330,
+  "h": 220,
+  "foot": [
+   180,
+   196
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 330,
+  "h": 220,
+  "foot": [
+   180,
+   196
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 330,
+  "h": 220,
+  "foot": [
+   180,
+   196
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 330,
+  "h": 220,
+  "foot": [
+   180,
+   196
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   13,
+   9,
+   99,
+   72
+  ]
+ }
+}

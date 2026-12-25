@@ -1,0 +1,88 @@
+{
+ "id": "rest-day-siren",
+ "name": "The Rest Day Siren",
+ "cls": "pirate",
+ "at": [
+  258,
+  338
+ ],
+ "shade": {
+  "stand": [
+   [
+    0,
+    -4,
+    70,
+    11
+   ]
+  ],
+  "down": [
+   [
+    -4,
+    -8,
+    92,
+    9
+   ]
+  ]
+ },
+ "stand": {
+  "src": "stand.png",
+  "w": 310,
+  "h": 235,
+  "foot": [
+   166,
+   216
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 310,
+  "h": 235,
+  "foot": [
+   166,
+   216
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "attack": {
+  "src": "attack.png",
+  "w": 310,
+  "h": 235,
+  "foot": [
+   166,
+   216
+  ],
+  "cols": 2,
+  "n": 2
+ },
+ "hurt": {
+  "src": "hurt.png",
+  "w": 310,
+  "h": 235,
+  "foot": [
+   166,
+   216
+  ]
+ },
+ "down": {
+  "src": "down.png",
+  "shade": "down-shade.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ },
+ "beside": {
+  "src": "beside.png",
+  "shade": "beside-shade.png",
+  "w": 112,
+  "h": 80,
+  "ground": 71,
+  "box": [
+   1,
+   41,
+   111,
+   72
+  ]
+ }
+}

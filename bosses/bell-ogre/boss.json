@@ -1,0 +1,31 @@
+{
+ "name": "The Bell Ogre",
+ "cls": "knight",
+ "stand": {
+  "src": "stand.png",
+  "w": 200,
+  "h": 210,
+  "foot": [
+   96,
+   200
+  ]
+ },
+ "idle": {
+  "src": "idle.png",
+  "w": 200,
+  "h": 210,
+  "foot": [
+   96,
+   200
+  ],
+  "cols": 4,
+  "n": 16,
+  "fps": 5
+ },
+ "down": {
+  "src": "down.png",
+  "w": 200,
+  "h": 110,
+  "ground": 104
+ }
+}

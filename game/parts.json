@@ -1,0 +1,124 @@
+{
+ "kit": {
+  "from": "character-creation/site",
+  "files": [
+   "frames.js",
+   "outfit.js",
+   "letters.json",
+   "icons.png",
+   "male.json",
+   "female.json",
+   "pixelchar.js",
+   "rewards.js"
+  ]
+ },
+ "kit2": {
+  "from": "backgrounds/moving",
+  "to": "kit",
+  "files": [
+   "player.js"
+  ]
+ },
+ "rules": {
+  "from": "rules/site",
+  "scripts": [
+   "rules.js",
+   "hevy.js",
+   "demo.js"
+  ],
+  "files": [
+   "*"
+  ]
+ },
+ "hub": {
+  "from": "hub/site",
+  "scripts": [
+   "hub.js"
+  ],
+  "files": [
+   "*"
+  ],
+  "skip": [
+   "runs.js",
+   "index.html",
+   "worker.js",
+   "male.json",
+   "female.json",
+   "pixelchar.js",
+   "outfit.js",
+   "frames.js",
+   "letters.json",
+   "player.js",
+   "scenes"
+  ]
+ },
+ "create": {
+  "from": "character-creation/site",
+  "scripts": [
+   "screen.js",
+   "wardrobe.js",
+   "achievements.js"
+  ],
+  "files": [
+   "*.js"
+  ],
+  "skip": [
+   "worker.js",
+   "player.js",
+   "frames.js",
+   "outfit.js",
+   "pixelchar.js",
+   "rewards.js"
+  ]
+ },
+ "day": {
+  "from": "day-screen/play",
+  "scripts": [
+   "big.js",
+   "art.js",
+   "poses.js",
+   "day.js"
+  ],
+  "files": [
+   "*"
+  ]
+ },
+ "fight": {
+  "from": "fight/site",
+  "scripts": [
+   "*.js"
+  ],
+  "files": [
+   "*"
+  ],
+  "skip": [
+   "index.html",
+   "worker.js",
+   "male.json",
+   "female.json",
+   "pixelchar.js",
+   "outfit.js",
+   "frames.js",
+   "letters.json",
+   "player.js"
+  ]
+ },
+ "game": {
+  "from": "game/src",
+  "scripts": [
+   "ui.js",
+   "signs.js",
+   "intro.js",
+   "settings.js",
+   "sound.js",
+   "setup.js"
+  ],
+  "files": [
+   "*"
+  ],
+  "skip": [
+   "index.html",
+   "day.js"
+  ]
+ }
+}

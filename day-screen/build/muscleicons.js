@@ -1,0 +1,11 @@
+// 24 x 24 pictures of the eight muscles, cut from the hero's own body: the muscle lit, the rest of the body in shadow
+const fs=require('fs'),K='./site/kit/';const P=require(K+'pixelchar.js');global.PixelChar=P;const O=require(K+'outfit.js');global.Outfit=O.marked?O:global.Outfit;
+const D=require('./site/poses.js'),zones=require('./site/zones.js'),b=P.load(JSON.parse(fs.readFileSync(K+'male.json')));
+const hero={cls:'knight',sex:'male',...Outfit.START.knight,head:'short',shorts:'plain',shoes:'low',extra:'none',scheme:'red'},F=D.FLEX,still={turn:-24,nowep:1};
+const T={chest:[4.3,still,0,0],back:[3.9,F.back,0,1],shoulders:[3.5,still,0,-1],arms:[5,F.arms,1,-3],forearms:[5,F.arms,1,-10],core:[5.2,still,0,0],legs:[3.9,F.legs,0,0],calves:[5.2,F.calves,-1,1]};
+const N=+process.argv[2]||24,Q=N/24;const hot=['#5c2a30','#8c3c38','#c8643c','#f0a04c','#fcd070','#fff2b8'],cold=['#1c1626','#2c2236','#453247','#5e4354','#745562','#886874'];const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const out=Buffer.alloc(N*8*N*4);P.MUSCLES.forEach((m,a)=>{const[px0,pose,side,dy0]=T[m],px=px0*Q,dy=Math.round(dy0*Q),W=Math.round(px*18),H=Math.round(px*24),lv=Object.fromEntries(P.MUSCLES.map(k=>[k,k===m?2.6:1.6])),r=P.render(b,Outfit.marked(hero,P.RAMPS,{levels:lv,px,W,H,yaw:24,pose,boost:false})),Z=zones(P,b,r),A=P.MUSCLES.indexOf('arms'),want=m==='forearms'?A:a;
+ let n=0,sx=0,sy=0;for(let p=0;p<W*H;p++)if(Z[p]===want&&(!side||(p%W>W/2)===(side>0))){n++;sx+=p%W;sy+=p/W|0;}const X=Math.round(sx/n)-N/2,Y=Math.round(sy/n)-N/2+dy;const skin=P.RAMPS.skin.fair.map(hex);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=(Y+y)*W+X+x,o=(y*N*8+a*N+x)*4;if(!r.data[q*4+3])continue;const c=[r.data[q*4],r.data[q*4+1],r.data[q*4+2]];
+  let l=skin.findIndex(s=>s[0]===c[0]&&s[1]===c[1]&&s[2]===c[2]);const lum=(c[0]+c[1]+c[2])/3;if(l<0)l=Math.min(3,Math.floor(lum/60));l=Math.min(5,l);if(m==='forearms'&&!(r.id[q]>=0&&r.pmat[r.id[q]]===P.M.skin))l=Math.min(5,1+Math.floor(lum/27));const sk=r.id[q]>=0&&r.pmat[r.id[q]]===P.M.skin,on=m==='arms'?sk&&x>=5*Q:m==='forearms'?!sk&&r.id[q]>=0&&x>8*Q:Z[q]===a;const k=hex((on?hot:cold)[on?Math.max(1,l):l]);out[o]=k[0];out[o+1]=k[1];out[o+2]=k[2];out[o+3]=255;}});
+fs.writeFileSync('tmp/mi.raw',out);console.log(P.MUSCLES.join());

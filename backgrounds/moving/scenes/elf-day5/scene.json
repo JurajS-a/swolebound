@@ -1,0 +1,108 @@
+{
+ "name": "elf-day5",
+ "title": "The bent birches",
+ "cls": "elf",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "sky.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "clouds1.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 6
+  },
+  {
+   "src": "clouds2.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 10
+  },
+  {
+   "src": "heath.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "birches.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "birches-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 131,
+   "w": 480,
+   "h": 349,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "leaf.png",
+   "kind": "drift",
+   "w": 4,
+   "h": 3,
+   "n": 4,
+   "fps": 6,
+   "items": [
+    {
+     "x": 20,
+     "y": 240,
+     "vx": 34,
+     "vy": 3
+    },
+    {
+     "x": 150,
+     "y": 320,
+     "vx": 37,
+     "vy": 5
+    },
+    {
+     "x": 260,
+     "y": 180,
+     "vx": 40,
+     "vy": 7
+    },
+    {
+     "x": 330,
+     "y": 380,
+     "vx": 43,
+     "vy": 3
+    },
+    {
+     "x": 420,
+     "y": 270,
+     "vx": 46,
+     "vy": 5
+    },
+    {
+     "x": 80,
+     "y": 420,
+     "vx": 49,
+     "vy": 7
+    },
+    {
+     "x": 210,
+     "y": 140,
+     "vx": 52,
+     "vy": 3
+    }
+   ]
+  }
+ ]
+}

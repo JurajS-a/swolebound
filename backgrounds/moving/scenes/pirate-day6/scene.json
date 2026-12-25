@@ -1,0 +1,77 @@
+{
+ "name": "pirate-day6",
+ "title": "The lava path",
+ "cls": "pirate",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "sky.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "clouds1.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 1.6
+  },
+  {
+   "src": "island.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "island-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 0,
+   "w": 480,
+   "h": 480,
+   "cols": 4,
+   "n": 16,
+   "fps": 6
+  },
+  {
+   "src": "lava.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "lava-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 271,
+   "w": 480,
+   "h": 209,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "steam.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "steam-move.png",
+   "kind": "frames",
+   "x": 109,
+   "y": 300,
+   "w": 309,
+   "h": 111,
+   "cols": 4,
+   "n": 16,
+   "fps": 8
+  }
+ ]
+}

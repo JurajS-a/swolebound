@@ -1,0 +1,92 @@
+[
+ {
+  "id": "dumbbell-ogre",
+  "name": "Dumbbell Ogre",
+  "cls": "knight"
+ },
+ {
+  "id": "sir-skipsalot",
+  "name": "Sir Skipsalot",
+  "cls": "knight"
+ },
+ {
+  "id": "deadlifter",
+  "name": "The Deadlifter",
+  "cls": "knight"
+ },
+ {
+  "id": "count-repula",
+  "name": "Count Repula",
+  "cls": "knight"
+ },
+ {
+  "id": "dragon-flye",
+  "name": "Dragon Flye",
+  "cls": "knight"
+ },
+ {
+  "id": "skull-crusher",
+  "name": "Skull Crusher",
+  "cls": "knight"
+ },
+ {
+  "id": "bearbell",
+  "name": "Bearbell",
+  "cls": "elf"
+ },
+ {
+  "id": "abracadabs",
+  "name": "Abracadabs",
+  "cls": "elf"
+ },
+ {
+  "id": "treeceps",
+  "name": "Treeceps",
+  "cls": "elf"
+ },
+ {
+  "id": "calf-raiser",
+  "name": "The Calf Raiser",
+  "cls": "elf"
+ },
+ {
+  "id": "hamstringer",
+  "name": "The Hamstringer",
+  "cls": "elf"
+ },
+ {
+  "id": "wyrm-up",
+  "name": "Wyrm-Up",
+  "cls": "elf"
+ },
+ {
+  "id": "kraken-a-sweat",
+  "name": "Kraken a Sweat",
+  "cls": "pirate"
+ },
+ {
+  "id": "captain-peg-day",
+  "name": "Captain Peg Day",
+  "cls": "pirate"
+ },
+ {
+  "id": "hammerhead-curl",
+  "name": "Hammerhead Curl",
+  "cls": "pirate"
+ },
+ {
+  "id": "crabs-of-steel",
+  "name": "Crabs of Steel",
+  "cls": "pirate"
+ },
+ {
+  "id": "rest-day-siren",
+  "name": "The Rest Day Siren",
+  "cls": "pirate"
+ },
+ {
+  "id": "moby-thicc",
+  "name": "Moby Thicc",
+  "cls": "pirate"
+ }
+]

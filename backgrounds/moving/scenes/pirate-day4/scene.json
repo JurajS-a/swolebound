@@ -1,0 +1,89 @@
+{
+ "name": "pirate-day4",
+ "title": "The storm",
+ "cls": "pirate",
+ "w": 480,
+ "h": 480,
+ "feet": [
+  205,
+  342
+ ],
+ "layers": [
+  {
+   "src": "sky.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "clouds1.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 7
+  },
+  {
+   "src": "lightning-move.png",
+   "kind": "frames",
+   "x": 76,
+   "y": 70,
+   "w": 232,
+   "h": 182,
+   "cols": 4,
+   "n": 20,
+   "fps": 3
+  },
+  {
+   "src": "clouds-low1.png",
+   "kind": "scroll",
+   "x": 0,
+   "y": 0,
+   "speed": 12
+  },
+  {
+   "src": "sea.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "sea-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 91,
+   "w": 480,
+   "h": 276,
+   "cols": 4,
+   "n": 16,
+   "fps": 6
+  },
+  {
+   "src": "deck.png",
+   "kind": "still",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "src": "deck-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 155,
+   "w": 480,
+   "h": 325,
+   "cols": 4,
+   "n": 16,
+   "fps": 7
+  },
+  {
+   "src": "rain-move.png",
+   "kind": "frames",
+   "x": 0,
+   "y": 1,
+   "w": 480,
+   "h": 479,
+   "cols": 4,
+   "n": 16,
+   "fps": 12
+  }
+ ]
+}

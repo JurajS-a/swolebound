@@ -1,0 +1,40 @@
+// The Rest Day Siren: dressing gown, pillow, sleep mask. She sings that one more day off won't hurt.
+#include "human.h"
+enum{SKIN,HAIR,ROBE,TRIM,TAIL,FIN,GOLD,EYE,DARK,TOOTH,ROCK,WEED,PILLOW,MASK,NOTE,LIP};
+static const ARM L[5]={{{50,102,0},{46,82,28},{-.7f,.1f,.7f},{.6f,0,.8f},.5f},{{52,104,-4},{50,84,24},{-.7f,.1f,.7f},{.6f,0,.8f},.5f},{{52,108,-6},{54,86,20},{-.6f,0,.8f},{.8f,0,.6f},.5f},{{54,120,-6},{74,134,8},{.5f,.8f,.2f},{.2f,-.2f,-1},.1f},{{44,104,-10},{52,80,-14},{.1f,-1,0},{0,0,-1},.2f}};
+static const ARM R[5]={{{-50,108,10},{-60,128,34},{-.2f,.85f,.4f},{0,.45f,-.85f},.12f},{{-54,120,-6},{-68,146,2},{-.3f,1,.1f},{0,-.1f,-1},.15f},{{-50,118,24},{-66,124,54},{-.3f,.25f,1},{0,-1,.3f},.1f},{{-52,122,-6},{-70,142,4},{-.4f,1,.1f},{0,-.1f,-1},.1f},{{-46,112,6},{-36,96,23},{.8f,-.4f,.2f},{0,.3f,1},.2f}};
+static float chain(V p,const float*c,int n,const float*r,float k){float d=1e9;for(int i=0;i<n-1;i++)d=smn(d,limb(p,v3(c[i*3],c[i*3+1],c[i*3+2]),v3(c[i*3+3],c[i*3+4],c[i*3+5]),r[i],r[i+1]),k);return d;}
+static S note(S s,V p,V c,float k,int two_){V q=mul(sub(p,c),1/k);if(len(q)>30)return put(s,(len(q)-24)*k,NOTE);q=rz(q,-.15f);float d=egg(rz(sub(q,v3(-4,-8,0)),.4f),v3(0,0,0),5.4f,4,3.4f);d=mn(d,limb(q,v3(.4f,-8,0),v3(.4f,9,0),1.7f,1.7f));if(two_){d=mn(d,egg(rz(sub(q,v3(9,-6,0)),.4f),v3(0,0,0),5.4f,4,3.4f));d=mn(d,limb(q,v3(13.4f,-6,0),v3(13.4f,11,0),1.7f,1.7f));d=mn(d,limb(q,v3(.4f,9,0),v3(13.4f,11,0),2.6f,2.6f));}else{d=mn(d,limb(q,v3(.4f,9,0),v3(6.4f,3,0),2,1.3f));}return put(s,d*k,NOTE);}
+static S pillow(S s,V p,V c,V up,V fr){V q=local(p,c,up,fr);if(len(q)>44)return put(s,len(q)-34,PILLOW);float x=q.x/20,y=q.y/15,co=x*x*y*y;float d=egg(q,v3(0,0,0),23,18,10);d=smx(d,box(q,v3(0,0,0),v3(15,10.5f,9),5),2);for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)d=smn(d,ball(q,v3(i*18.5f,j*13.5f,0),3),6);(void)co;s=put(s,d+(nz(mul(q,.2f))-.5f)*1.6f,PILLOW);return put(s,smx(d-1,fabsf(q.z)-1.1f,.5f),TRIM);}
+static S rock(S s,V p){float d=egg(p,v3(4,14,-4),58,38,38);d=smn(d,egg(p,v3(-30,6,16),30,18,24),8);d=smn(d,egg(p,v3(40,4,14),28,22,24),8);if(d>12)return put(s,d-6,ROCK);float c=nz(mul(p,.075f));d+=(c-.5f)*13+(nz(mul(p,.19f))-.5f)*5;d=mx(d,-p.y);int w=nz(add(mul(p,.09f),v3(7,3,1)))>.60f&&p.y<44;return put(s,(d+(w?(nz(mul(p,.5f))-.5f)*2.4f-.8f:0))*.6f,w?WEED:ROCK);}
+static S body(V p,int seated){S s={1e9,SKIN};float bb=len(sub(p,v3(0,80,6)))-128;if(bb>25){s.d=bb;return s;}V m=v3(fabsf(p.x),p.y,p.z);ARM l=L[POSE],r=R[POSE];
+ float t=egg(p,v3(0,104,-1),26,20,16);t=smn(t,egg(m,v3(9,104,7),13,11,10),5);t=smn(t,egg(p,v3(0,80,0),18,20,14),8);t=smn(t,egg(m,v3(20,116,-3),12,9,10),6);float t0=t;
+ V sl=v3(31,115,-3),sr=v3(-31,115,-3);s=put(s,smn(limb(p,v3(0,114,-2),v3(0,132,4),8.6f,6.6f),t+2,4),SKIN);
+ s=put(s,mn(hand(p,l.w,l.d,l.n,l.c,1,.92f),hand(p,r.w,r.d,r.n,r.c,-1,.92f)),SKIN);
+ // dressing gown
+ {float op=(p.y-90)*.46f;float g=smn(t0-2.6f,egg(p,v3(0,64,2),25,20,20),7)+sinf(atan2f(p.x,p.z)*9)*cl((80-p.y)/20,0,1)*1.2f+(nz(mul(p,.13f))-.5f)*2;g=smx(g,mx(54-p.y+2*sinf(p.x*.3f),p.y-126),1);float e=p.z>0&&p.y>90?op-fabsf(p.x):-9;float k=smx(g,e,1.5f);s=put(s,k*.85f,e>-5.6f||p.y<59?TRIM:ROBE);
+  V S_[2]={sl,sr},E_[2]={l.e,r.e},W_[2]={l.w,r.w};for(int i=0;i<2;i++){V d=nrm(sub(W_[i],E_[i])),c=add(W_[i],mul(d,-2));float a=smn(limb(p,S_[i],E_[i],13,12.4f),limb(p,E_[i],c,12.4f,13.6f),4)+(nz(mul(p,.13f))-.5f)*2.4f;V o=sub(p,c);float u=dot(o,d),R=len(sub(o,mul(d,u)));a=smx(a,u-1,1);a=smx(a,-smx(R-10,-u-6,1),1);s=put(s,a*.85f,u>-6.5f&&R<19?TRIM:ROBE);}
+  float q=len(v3(p.x/20.5f,0,p.z/16.5f));s=put(s,smx((q-1)*16.5f,fabsf(p.y-80)-3.6f,1.5f),TRIM);s=put(s,smn(limb(p,v3(-5,80,17),v3(-11,60,21),2.6f,3.2f),smn(limb(p,v3(-5,80,17),v3(0,58,23),2.6f,3.2f),ball(p,v3(-5,80,18),4.4f),1),1),TRIM);
+  for(int i=0;i<2;i++){}}
+ {V k=v3(0,106,19.5f);s=put(s,smx(egg(p,k,4.6f,5,2.4f),-9,1)+.4f*sinf(atan2f(p.x,p.y-101)*9),GOLD);s=put(s,limb(m,v3(3,110,18),v3(8,123,7),1.1f,1.1f),GOLD);}
+ // tail
+ {static const float T0[]={0,64,4,-6,58,26,-10,40,44,-22,20,54,-44,12,58,-68,18,56,-84,34,52},T1[]={0,62,0,2,44,-1,4,24,-4,2,4,-7,-4,-16,-10,-8,-30,-12,-10,-42,-13};static const float R_[]={19.5f,19,16,12.6f,9.6f,6.8f,4.6f};const float*T=seated?T0:T1;float d=chain(p,T,7,R_,6);float sc=0;if(d<4){float u=p.x*.42f+p.y*.42f+p.z*.3f,v=p.x*.42f-p.y*.42f+p.z*.3f;sc=.8f*fabsf(sinf(u)*sinf(v));}s=put(s,(d-sc)*.85f,TAIL);
+  V e=v3(T[18],T[19],T[20]);float f;if(seated)f=smn(chain(p,(float[]){e.x,e.y,e.z,e.x-14,e.y+16,e.z-2,e.x-12,e.y+36,e.z-4},3,(float[]){5,7,1.5f},4),chain(p,(float[]){e.x,e.y,e.z,e.x-20,e.y+4,e.z+3,e.x-38,e.y+14,e.z+4},3,(float[]){5,7,1.5f},4),3);else f=smn(chain(p,(float[]){e.x,e.y,e.z,e.x-14,e.y-14,e.z+3,e.x-30,e.y-22,e.z+4},3,(float[]){5,7,1.5f},4),chain(p,(float[]){e.x,e.y,e.z,e.x+12,e.y-16,e.z+3,e.x+26,e.y-26,e.z+4},3,(float[]){5,7,1.5f},4),3);f+=.8f*sinf((p.x+p.y)*.9f);s=put(s,f*.85f,FIN);
+  V h=seated?v3(-8,50,34):v3(2,40,4);{V q=sub(p,h);s=put(s,1e9,FIN);(void)q;}}
+ // head
+ V hd=DOWN?v3(2,146,-4):v3(0,145,8),q=sub(p,hd);if(DOWN){q=ry(q,-1.05f);q=rz(q,.20f);}else{q=ry(q,.0f);q=rx(q,P4(.04f,-.18f,.10f,-.25f));q=rz(q,P4(-.10f,0,0,.12f));}q=mul(q,1/1.18f);S o=s;s=(S){1e9,SKIN};V a=v3(fabsf(q.x),q.y,q.z);
+ float h=egg(q,v3(0,3,-1),11.6f,12.4f,12.4f);h=smn(h,egg(q,v3(0,-6,4.6f),7.4f,6.6f,7),5);h=smn(h,limb(q,v3(0,1,11),v3(0,-2.4f,13),1.1f,1.7f),1.5f);h=smx(h,-egg(a,v3(4.8f,.8f,13.4f),3.2f,2.2f,2.6f),1);s=put(s,h,SKIN);
+ s=put(s,egg(a,v3(4.8f,.8f,10.2f),3,2.2f,2),EYE);if(!DOWN)s=put(s,egg(a,v3(4.5f,.7f,12.0f),1.1f,1.5f,.9f),DARK);{V z=rz(sub(a,v3(5,4.1f,11.4f)),-.32f);s=put(s,egg(z,v3(0,0,0),4,.9f,1.6f),DARK);}
+ {float op=P4(1.2f,1.4f,4.2f,2.8f)+DOWN*1.4f;s=put(s,egg(q,v3(0,-7.4f-op*.3f,10.4f),3.4f+op*.2f,op+1.1f,2),LIP);s=put(s,egg(q,v3(0,-7.4f-op*.3f,11.4f),2.6f+op*.2f,op,1.6f),DARK);if(op>2)s=put(s,limb(a,v3(1.5f,-5.4f,12.2f),v3(1.4f,-7.8f,12.4f),.9f,.3f),TOOTH);}
+ for(int i=0;i<3;i++)s=put(s,limb(a,v3(11,0,0),v3(20-i*1.5f,9-i*7.f,-6),2.2f,.8f),FIN);
+ // hair, down to the rock, and the mask pushed up
+ {float k=egg(q,v3(0,6.4f,-2.6f),14,12.6f,14);float line=6.4f+(q.x-3)*(q.x-3)*-.016f;k=smx(k,q.z>2?line+(q.z<8)*-6*(fabsf(q.x)>9)-q.y:-9,1.5f);float w=1e9;for(int i=0;i<5;i++){float x=-13+i*6.5f,z=-10-(i%2)*4;float sw=P4(0,-6,14,10);w=smn(w,chain(q,(float[]){x*.8f,6,z*.8f,x*1.3f,-12,z,x*1.7f+sw*.5f+3*sinf(i*2.f),-32,z-2,x*2.f+sw,-52-(i%3)*5,z,x*2.2f+sw*1.3f+5,-68-(i%3)*6,z+4},5,(float[]){6,7.6f,7.4f,5.6f,1},4),3);}
+  float w2=chain(q,(float[]){11,6,2,13.4f,-10,6,16,-24,11,12.6f,-40,13.5f,16,-54,12},5,(float[]){4.4f,5,5.2f,4,.8f},3);float w3=chain(q,(float[]){-11,6,2,-13.6f,-8,5,-16,-20,9,-13,-32,12,-16,-42,11},5,(float[]){4.4f,4.8f,4.8f,3.6f,.8f},3);if(DOWN){w=smn(chain(q,(float[]){0,8,-10,-12,22,-12,-6,38,-10,-14,54,-8},4,(float[]){9,9,7,1},4),chain(q,(float[]){6,6,-10,14,18,-12,12,32,-9,22,44,-7},4,(float[]){8,8,6,1},4),4);}
+  k=smn(k,smn(w,mn(w2,w3),2),3);k+=.8f*sinf(q.x*1.5f+q.y*.28f+nz(mul(q,.15f))*6);s=put(s,k*.75f,HAIR);
+  V z=DOWN?sub(q,v3(0,1.4f,12.6f)):rx(sub(q,v3(0,11.6f,10.6f)),-.5f);V az=v3(fabsf(z.x),z.y,z.z);s=put(s,smx(egg(az,v3(5,-.4f,0),6.4f,4.4f,2.8f),-9,1),MASK);float R=len(v3(q.x/14.8f,(q.z+2)/15.f,0));s=put(s,smx(fabsf((R-1)*14.6f)-1.1f,fabsf(q.y-(DOWN?1.4f:11.6f)+(q.z<0)*-q.z*.0f)-1.5f,.6f)+(q.z>9)*2,MASK);s=put(s,limb(az,v3(3.2f,-.2f,2.9f),v3(7,-.2f,2.3f),.75f,.75f),GOLD);}
+ return put(o,s.d*1.18f,s.m);}
+S scene(V p){
+ if(!DOWN){V w=p;p=v3(p.x,p.y,p.z);{float a=P4(0,9,-18,18);if(p.y>52)p.x-=a*powf((p.y-52)/100,1.3f);}V q=ry(p,.46f);S s=body(q,1);s=rock(s,q);ARM l=L[POSE];if(POSE!=HURT)s=pillow(s,q,add(l.w,v3(-10,2,12)),v3(.25f,1,-.1f),v3(.05f,.1f,1));else s=pillow(s,w,v3(92,70,30),v3(.6f,.7f,0),v3(0,.1f,1));
+  if(POSE==STRIKE){s=note(s,w,v3(-92,150,50),1.5f,1);s=note(s,w,v3(-122,112,54),1.35f,0);s=note(s,w,v3(-104,78,60),1.2f,1);s=note(s,w,v3(-134,152,50),1.0f,0);}if(POSE==WINDUP){s=note(s,w,v3(-92,176,20),.95f,0);s=note(s,w,v3(66,180,10),.95f,1);}if(POSE==STAND)s=note(s,w,v3(-88,170,34),1.f,1);return s;}
+ V w=ry(p,.17f),q=v3(w.z,w.x+84,w.y-19);S s=body(q,0);return pillow(s,p,v3(70,8,2),v3(.96f,.1f,.2f),v3(-.1f,1,.1f));}
+int main(int n,char**a){return draw(n,a,.10f);}
