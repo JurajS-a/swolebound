@@ -168,5 +168,7 @@ function popup(g,cls,x,y,w,h,title,o){const step=o?.age===undefined?3:Math.min(3
   return{x:x+10,y:yy+(title?22:12),w:w-20,h:hh-(title?32:22)};}
 // 17 x 17, for the corner of a window
 function closer(g,cls,x,y,down){once(g,'x|'+cls+!!down,x,y,17,18,q=>{const k=S[cls].key,m=S[cls].metal,d=down?1:0,b=inBox(1,1,15,15,2);for(let j=0;j<17;j++)for(let i=0;i<17;i++)if(inBox(0,0,16,16,3)(i,j))R(q,i,j+d,1,1,m[0]);for(let j=0;j<17;j++)for(let i=0;i<17;i++)if(b(i,j))R(q,i,j+d,1,1,j<2?m[4]:j>14||i>14||i<2?m[2]:j<7?'#c83c38':j<12?'#a82834':'#80202c');for(let i=0;i<7;i++)for(const y0 of[5+i,11-i]){R(q,5+i,y0+d,1,2,'#fff6dc');}});}
-root.Frames={wrap,icon,veil,popup,closer,phone,around,GLOW,glow,row,slot,bar,WORLD:S,SIGN_H,field,trim,sign,board,arrow,chip,text,middle,width,letters:j=>{LET=j;}};
+// the logo (184 x 92) over a picture whose art pixels are Z real pixels = u css pixels big, from art row y on: full size where there is room, else in smaller whole pixels
+function logo(img,Z,u,W,y,room){const n=Math.max(1,Math.floor(Z*Math.min(1,(W-4)/184,room/92)));img.style.width=184*n*u/Z+'px';img.style.top=Math.round((y+Math.max(0,room-92*n/Z)/2)*Z)*u/Z+'px';}
+root.Frames={logo,wrap,icon,veil,popup,closer,phone,around,GLOW,glow,row,slot,bar,WORLD:S,SIGN_H,field,trim,sign,board,arrow,chip,text,middle,width,letters:j=>{LET=j;}};
 })(window);

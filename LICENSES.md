@@ -4,7 +4,8 @@ Checked 24 December 2026 against the files that are really in the built game.
 
 | Part | Source | Licence | What it asks of us |
 |---|---|---|---|
-| All text and the logo | Grenze, by The Grenze Project Authors (Omnibus-Type), https://github.com/Omnibus-Type/Grenze | SIL Open Font License 1.1 | Keep the licence text beside the font files (`hub/grenze-LICENSE`). Don't sell the font by itself. `kit/letters.json` is the same font turned into pixel letters. |
+| All text | Grenze, by The Grenze Project Authors (Omnibus-Type), https://github.com/Omnibus-Type/Grenze | SIL Open Font License 1.1 | Keep the licence text beside the font files (`hub/grenze-LICENSE`). Don't sell the font by itself. `kit/letters.json` is the same font turned into pixel letters. |
+| Logo and icons | Drawn over the letters of Pirata One, by Rodrigo Fuenzalida and Nicolas Massi, https://github.com/google/fonts/tree/main/ofl/pirataone | SIL Open Font License 1.1 | Only finished pictures are in the game (`game/src/logo.png`, `tab.png`, `icon-*.png`), not the font. |
 | Body shapes of the heroes (`kit/male.json`, `kit/female.json`) | Body data of MakeHuman / MPFB2, https://github.com/makehumancommunity/mpfb2 | CC0 1.0 (public domain) | Nothing. Only the data is used. MPFB's program code is GPL and is not in the game. |
 | Heroes, faces, hair, outfits, weapons, helmets | Our own drawing code (`character-creation/site`) | Own work | |
 | 18 bosses and the day 7 places | Our own drawing code (`bosses/code`) | Own work | |

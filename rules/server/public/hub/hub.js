@@ -5,7 +5,7 @@
 {
 const F=Frames,S=window.SwoleScreens=window.SwoleScreens||{};
 const SHADE='rgba(16,14,28,.62)';
-const VIEW={px:6.35,W:150,H:160,yaw:24},DOCK=30,STRIP=92,NAME='<b>S</b>WOLE<b>B</b>OUND';
+const VIEW={px:6.35,W:150,H:160,yaw:24},DOCK=30,STRIP=92;
 const CSS=`.hub{position:absolute;inset:0;overflow:hidden;background:#10101a;user-select:none;-webkit-user-select:none}
 .hub canvas,.hub .hits,.hub .frame{position:absolute;top:0;left:50%;transform:translateX(-50%)}
 .hub canvas{image-rendering:pixelated}.hub .hits,.hub .frame{pointer-events:none}
@@ -13,10 +13,7 @@ const CSS=`.hub{position:absolute;inset:0;overflow:hidden;background:#10101a;use
 .hub button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hub button:focus-visible{outline:2px solid #fff6dc;outline-offset:1px}
 .hub .say{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-.hub .logo{position:absolute;left:50%;transform:translateX(-50%);margin:0;pointer-events:none;container-type:inline-size;font-family:"Grenze Logo",Georgia,serif;font-weight:900}
-.hub .word{position:relative;display:block;width:max-content;margin:0 auto;padding:.1em .1em .14em;font-size:13.7cqw;line-height:.85;letter-spacing:.012em;white-space:nowrap}.hub .word b{font-weight:inherit;font-size:1.5em}.hub .word span{display:block}
-.hub .rim{position:absolute;inset:0;padding:inherit;color:#1e0c17;-webkit-text-stroke:.18em #1e0c17;stroke-linejoin:round;filter:drop-shadow(0 .07em 0 #1e0c17)}.hub .rim b{-webkit-text-stroke-width:.12em}
-.hub .face{position:relative;color:#fbeec6}.hub .face b{color:#f4c850}
+.hub .logo{position:absolute;left:50%;transform:translateX(-50%);margin:0;pointer-events:none}.hub .logo img{display:block;width:100%;image-rendering:pixelated}
 [hidden]{display:none!important}`;
 
 // ---- words
@@ -34,7 +31,6 @@ const won=w=>w.fight.outcome==='won',fresh=w=>w.fight.watched===false; // fresh:
 const finished=s=>s.week?.fight.outcome&&!s.past.some(w=>w.id===s.week.id)?[s.week,...s.past]:s.past;
 
 // ---- the logo's font (Grenze, see /logo) and the bosses' pictures, once for the whole game
-let logo=null;const loadLogo=game=>logo||(logo=new FontFace('Grenze Logo',`url(${game.url('grenze-900.woff2')})`,{weight:'900'}).load().then(f=>{document.fonts.add(f);}).catch(()=>{logo=null;}));
 const image=src=>new Promise(ok=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>ok(null);m.src=src;}),bosses=new Map();
 function bossOf(id,pose){const k=id+'/'+pose;if(!bosses.has(k))bosses.set(k,(async()=>{try{const a=await fetch(`bosses/${id}/boss.json`);if(!a.ok)throw 0;const all=await a.json(),j=all[pose],m=await image(`bosses/${id}/${j.src}`);if(!m)throw 0;return{...j,at:all.at,m,shadow:j.shade?await image(`bosses/${id}/${j.shade}`):null};}catch{bosses.delete(k);return null;}})());return bosses.get(k);} // null while a boss is not drawn
 // where hero and beaten boss go in a picture w wide: hero left, boss right, both on one ground line. A pose with wide arms moves the hero in,
@@ -71,7 +67,7 @@ const kept=new Map(); // the strips of past battles, kept while the game is open
 
 function screen(page){return async function open(root,game,params={}){
   const ac=new AbortController(),on=(e,k,f,o)=>e.addEventListener(k,f,{signal:ac.signal,...o});
-  root.innerHTML=`<style>${CSS}</style><div class="hub"><canvas role="img"></canvas><h1 class="logo" hidden role="img" aria-label="SwoleBound"><span class="word" aria-hidden="true"><span class="rim">${NAME}</span><span class="face">${NAME}</span></span></h1><div class="frame"><div class="roll" hidden tabindex="-1"><div class="cells"></div></div></div><div class="hits"></div><p class="say" aria-live="polite"></p></div>`;
+  root.innerHTML=`<style>${CSS}</style><div class="hub"><canvas role="img"></canvas><h1 class="logo" hidden><img src="game/logo.png" alt="SwoleBound"></h1><div class="frame"><div class="roll" hidden tabindex="-1"><div class="cells"></div></div></div><div class="hits"></div><p class="say" aria-live="polite"></p></div>`;
   const q=k=>root.querySelector(k),box=q('.hub'),out=q('canvas'),title=q('h1'),frame=q('.frame'),roll=q('.roll'),cells=q('.cells'),hits=q('.hits');
   const oc=out.getContext('2d'),cv=document.createElement('canvas'),g=cv.getContext('2d'),bg=document.createElement('canvas'),play=Object.create(ScenePlayer.prototype);
   const state=game.rules.state(),past=finished(state),run=page==='week'?past.find(w=>w.id===params.id)||past[0]:null;
@@ -167,7 +163,7 @@ function screen(page){return async function open(root,game,params={}){
     const f=F.phone(dw,dh);Z=f.Z;W=f.W;H=f.H;u=Z/d;mid=W>>1;out.width=W*Z;out.height=H*Z;cv.width=W;cv.height=H;
     for(const e of[out,hits,frame]){e.style.width=W*u+'px';e.style.height=H*u+'px';}F.around(box,out,u,f.beside);place();}
   function place(){area=null;
-    if(page==='home'){title.hidden=false;title.style.width=W*u-24+'px';title.style.top=Math.max(20,Math.min(56,H*u*.062))+'px';}
+    if(page==='home'){title.hidden=false;F.logo(title,Z,u,W,H>380?8:4,H>380?100:64);}
     if(page==='past'){const s=rise();let y=-6;items=past.map(r=>{const b={id:'b-'+r.id,x:0,y0:y,y:Math.max(0,y+(s>>1)),w:W,h:STRIP,w0:r};y+=STRIP;return b;});long=y+s+6;if(past.length)area={y:0,h:H-DOCK-4};}
     if(page==='week'&&day){const f=frameOf();long=f.long;area={y:f.top,h:f.room};}
     sheet();draw();}
@@ -198,7 +194,7 @@ function screen(page){return async function open(root,game,params={}){
   on(window,'keydown',e=>{if(e.key==='Escape')B.find(b=>b.id==='back'||b.id==='shut')?.f();});
   q('.say').textContent=page==='past'?'Past battles':page==='week'?`${dates(run)}. ${F.GLOW[run.type].name}. ${state.user?.name||'You'}${run.title?.name?', '+run.title.name:''}. Your ${run.cls} ${won(run)?'beat':'lost to'} ${run.boss.name}. ${plural(run.workouts.length,'workout')}, ${plural(run.stats.prs,'record')}.`:'';
   out.setAttribute('aria-label',page==='home'?'The camp at sunset':page==='past'?'Your past battles':`Your ${run.cls} and ${run.boss.name}`);
-  if(page==='home')await Promise.all([loadLogo(game),loadScene(['knight-rest']).then(s=>{camp=s;})]);
+  if(page==='home')await Promise.all([image('game/logo.png').catch(()=>null),loadScene(['knight-rest']).then(s=>{camp=s;})]);
   if(page!=='home')await loadKit(game);
   if(page==='week')await Promise.race([parts(run).then(p=>{P=p;draw();}).catch(()=>{}),new Promise(ok=>setTimeout(ok,500))]); // a slow phone sees the page first and the hero a moment later
   const watch=new ResizeObserver(layout);born=performance.now();layout();watch.observe(box);

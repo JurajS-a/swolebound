@@ -92,7 +92,7 @@ const total=(g,x,y,wk,part,size=34)=>{const n=wk.kg||wk.reps||0;if(!n)return 0;c
 
 // ---- the picture to share: 270 x 480 art pixels, four times as large
 async function picture(week,game){const st=game.rules?.state?.()||{},wk=read(week,st.unit),T=T_(wk.cls),W=270,H=480,stand=poseOf(week),honor=titleOf(week),id=week.boss.id;
-  const[b,sc,p,title,shade]=await Promise.all([boss(id,game),game.scene(wk.cls+'-day7'),game.hero(wk.hero,wk.levels,view(SMALL,stand,clip(stand)?.still??2)),game.image('fight/logo.png').catch(()=>null),shadeOf(game,wk.cls,id,'down'),loud()]);
+  const[b,sc,p,title,shade]=await Promise.all([boss(id,game),game.scene(wk.cls+'-day7'),game.hero(wk.hero,wk.levels,view(SMALL,stand,clip(stand)?.still??2)),game.image('game/logo.png').catch(()=>null),shadeOf(game,wk.cls,id,'down'),loud()]);
   const c=sheet(W,H),g=c.getContext('2d'),play=Object.create(ScenePlayer.prototype),at=beside(b),floor=254;
   play.ox=cl(Math.round((at.left+at.right-W)/2),0,sc.w-W);play.oy=sc.feet[1]-floor;const bx=140-play.ox,by=252-play.oy,hx=at.hero-play.ox;
   ground(play,g,sc,3,shade,()=>{if(!shade)oval(g,bx+100,by+b.down.ground,94,4);g.drawImage(b.pic.down,bx,by);oval(g,hx+2,floor+3,33,3);g.drawImage(p,hx-(p.width>>1),floor+4-p.height+7);});
@@ -101,7 +101,7 @@ async function picture(week,game){const st=game.rules?.state?.()||{},wk=read(wee
   if(honor){const t=F.width(all,'text')<150?all:honor,w=F.width(t,'text')+24;strip(g,W-w+4,82,w,19,GOLDS.slice(1),{cut:7});slope(g,W-w+15,95,t,'text','#3c1c14');}
   total(g,12,y+53,wk,1);facts(wk,week.id==='last-days').forEach((t,i)=>{const w=F.width(t,'text');slope(g,W-12-w,y+52+i*15-Math.round((W-12-w)*UP),t,'text',T.text);});
   const best=[...wk.all].sort((a,b)=>b.gold-a.gold||b.volume-a.volume).slice(0,5);best.forEach((e,i)=>line(g,T,10,y+92+i*17,W-20,e,9));
-  const o=sheet(W*4,H*4),q=o.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(c,0,0,o.width,o.height);if(title){q.imageSmoothingEnabled=true;q.drawImage(title,(o.width-title.width)>>1,56);}return o;}
+  const o=sheet(W*4,H*4),q=o.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(c,0,0,o.width,o.height);if(title)q.drawImage(title,(o.width-title.width*3)>>1,20,title.width*3,title.height*3);return o;}
 
 // ---- the page
 const CSS='.fight{position:absolute;inset:0;overflow:hidden;background:#10101a;user-select:none;-webkit-user-select:none}.fight canvas,.fight .hits{position:absolute;top:0;left:50%;transform:translateX(-50%)}.fight canvas{image-rendering:pixelated}.fight .hits{pointer-events:none}.fight button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.fight button:focus-visible{outline:2px solid #fff6dc;outline-offset:1px}.fight p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.fight img{position:absolute;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}';
@@ -218,7 +218,7 @@ async function open(host,game,params){
     const part=o.n>=wk.all.length?1:wk.all.slice(0,o.n).reduce((a,e)=>a+e.volume,0)/Math.max(1,wk.all.reduce((a,e)=>a+e.volume,0));total(g,10,y+37,wk,part,slim?28:34);
     const L=facts(wk).concat(gearLine()),col=i=>i===0&&won?'#8ce078':i===2?GOLD[2]:T.text,tw=loudWord(num(wk.kg||wk.reps||0),slim?28:34,PALES).width+34,wide=t=>F.width(t,'text'),right=(t,Y,c)=>slope(g,W-8-wide(t),Y-Math.round((W-8-wide(t))*UP),t,'text',c);
     let Y=y+31;if(hw+wide(L[0])<W-6&&L.slice(1).every(t=>tw+wide(t)<W-10))L.forEach((t,i)=>{right(t,Y-(i?0:12),col(i));Y+=14;});
-    else{Y=y+70;let x=10;L.forEach((t,i)=>{if(x>10&&x+wide(t)>W-8){x=10;Y+=15;}x+=slope(g,x,Y-Math.round((x-10)*UP),t,'text',col(i))+12;});Y+=5;}
+    else{Y=y+(wk.all.length?70:36);let x=10;L.forEach((t,i)=>{if(x>10&&x+wide(t)>W-8){x=10;Y+=15;}x+=slope(g,x,Y-Math.round((x-10)*UP),t,'text',col(i))+12;});Y+=5;}
     const y0=Math.max(y+74,Y+15),n=o.room=Math.max(0,Math.floor((H-40-y0)/17)+1),shown=wk.all.slice(0,o.n),top=o.top=cl(o.hand?o.top:shown.length-n,0,Math.max(0,shown.length-n));shown.slice(top,top+n).forEach((e,i)=>line(g,T,7,y0+i*17,W-14,e,o.hand||o.n>=wk.all.length&&tick-o.last>5?9:top+i===shown.length-1?Math.min(9,tick-o.last):9));
     if(wk.all.length>n&&o.n>=wk.all.length){const h=n*17-6,k=Math.max(8,Math.round(h*n/wk.all.length)),Y=y0-10+Math.round((h-k)*top/(wk.all.length-n));R(g,W-4,Y-Math.round(W*UP),2,k,T.metal[3]);}}
   const gear=n=>{const[a,b,c]=n.split('/');return a==='scheme'?Outfit.SCHEMES[b]?.name||b:Outfit.ITEMS[a]?.[b]?.find(i=>i[0]===c)?.[1]||c||n;};

@@ -65,8 +65,8 @@ function layout(){const d=devicePixelRatio||1,b=$('app').getBoundingClientRect()
   for(const e of[out,$('over')]){e.style.width=W*Z/d+'px';e.style.height=H*Z/d+'px';}
   F.around($('app'),out,Z/d,f.beside);unit=Z/d;fit();sheet();order();draw();}
 let unit=1;
-// the first screen has a taller panel, so its hero is drawn a little smaller on short phones; the wardrobe shows how to earn a piece and needs room too
-function geo(pick){const w=W,x=0,h=pick?162:WEAR?tall(Math.max(150,Math.min(H-225,220)),H-180,open&&!LIVE?69:50):tall(Math.max(136,Math.min(H-255,190)),H-196),y=H-h;
+// the first screen has a taller panel, so its hero is drawn a little smaller on short phones; the wardrobe needs room for its squares too
+function geo(pick){const w=W,x=0,h=pick?162:WEAR?tall(Math.max(150,Math.min(H-225,220)),H-180,open?70:50)+(open?6:0):tall(Math.max(136,Math.min(H-255,190)),H-196),y=H-h;
   l={u:unit,x,y,w,h,mid:x+(w>>1),hx:(W>>1)-(pick||WEAR?0:9),floor:y-(pick?5:14)};
   return{L:l,px:Math.max(6.2,Math.min(11.4,Math.floor((feetOf(l)-(WEAR?16:4))/20.4*10)/10))};}
 let l=null;
@@ -113,19 +113,20 @@ if(trouble)F.middle(g,mid,y+84+u*2,trouble,'text',T.metal[4],T.field[2]);}
   if(s==='week')F.middle(g,mid,y+30+Math.min(10,e>>1),'How many workouts?','text',T.text,T.field[2]);
   if(bag){const{x:vx,y:vy,w:vw,h:vh}=bag,o=Math.round($('bag').scrollTop/L.u);
     // the name stays while the squares scroll under it
-    if(bag.name){const put=(ty,a,ca,b,cb)=>{F.text(g,vx,ty,a,'text',ca,T.field[2]);if(b)F.text(g,vx+bag.grid-F.width(b,'text'),ty,b,'text',cb,T.field[2]);};put(vy-bag.head+14,bag.name,T.text,bag.count,T.metal[4]);bag.how?.forEach((q,i)=>put(vy-bag.head+32+i*15,q,T.soft,i?'':bag.done,T.soft));}
+    if(bag.name){const put=(ty,a,ca,b,cb)=>{F.text(g,vx,ty,a,'text',ca,T.field[2]);if(b)F.text(g,vx+bag.grid-F.width(b,'text'),ty,b,'text',cb,T.field[2]);};put(vy-bag.head+14,bag.name,T.text,bag.count,T.metal[4]);}
     g.save();g.beginPath();g.rect(vx-3,vy-(bag.name?2:0),vw+6,vh+(bag.name?2:0));g.clip();
     for(const[i,b]of bag.list.entries()){const by=vy+b.y-o;if(b.y-o>vh||b.y+31<o)continue;const im=b.icon?icon?.(...b.icon):null;
       if(b.row){F.text(g,vx,by+20,b.row,'text',T.text,T.field[2]);F.slot(g,c,vx+69,by,im,false,down===b.id,{...b.frame,fresh:b.fresh,t:tk});F.board(g,c,vx+103,by+3,59,'Choose',{down:down===b.id});}
       else F.slot(g,c,vx+b.x,by,im,b.on,down===b.id,{...b.frame,locked:b.locked,lock:b.lock,fresh:b.fresh,t:tk===undefined?tk:tk+i*5});}
     g.restore();g.fillStyle=T.metal[0];g.fillRect(x,vy+vh,w,1);g.fillStyle=T.metal[2];g.fillRect(x,vy+vh+1,w,1);
     if(bag.all>vh)F.bar(g,c,vx+bag.grid+5,vy+3,vh-6,Math.min(1,o/(bag.all-vh)),vh/bag.all);}
+  if(bag?.tell)tell(bag.tell);
   for(const b of B){const o={down:down===b.id};if(b.kind==='arrow')F.arrow(g,c,b.x+((b.w-13)>>1),b.y+((b.h-15)>>1),b.dir,o.down);
     if(b.kind==='week'){F.row(g,c,b.x,b.y,b.w,b.on,o.down,b.h-1);const ty=b.y+((b.h+11)>>1);const n=F.width(F.GLOW[b.week].name,'text'),t=WEEKS[b.week];F.glow(g,b.week,b.x+7+n/2,ty,'text',tk);F.text(g,b.x+b.w-7-F.width(t,'text'),ty,t,'text',b.on?T.text:T.soft,T.field[2]);}
     if(b.kind==='label')F.text(g,b.x,b.y,b.label,'text',T.text,T.field[2]);
     if(b.kind==='chip')F.chip(g,c,b.x+((b.w-16)>>1),b.y+4,b.ramp,b.on);
     if(b.kind==='icon')F.slot(g,c,b.x,b.y,F.icon(b.icon),b.on,o.down,{fresh:b.fresh,t:tk});
-    if(b.kind==='board')board(b);}}
+    if(b.kind==='board'){board(b);if(b.word===' ')F.arrow(g,c,b.x+((b.w-13)>>1)-1,b.y+4+(o.down?2:0),-1);}}}
 
 // ---- what can be pressed on this step
 let bag=null,open=null,note='',icon=null,trouble='',busy=false;
@@ -159,8 +160,9 @@ function window_(){const c=st.cls,T=F.WORLD[c],q=pop,tk=calm.matches?undefined:c
   if(q.kind==='settings'){F.row(g,c,q.x+8,y,q.w-16,!game.muted,down==='sound',32);g.drawImage(F.icon(game.muted?'mute':'sound'),x+4,y+4);F.text(g,x+38,y+20,game.muted?'Sound is off':'Sound is on','text',T.text,T.field[2]);}
   for(const b of P){if(b.kind==='board')board(b);if(b.kind==='closer')F.closer(g,c,b.x,b.y,down===b.id);}}
 // a list you scroll: either one row per part of the outfit, or a grid of squares with the chosen name above it
-function fill(list,name,count,how,done){const pitch=33,grid=162;if(how!==undefined)how=F.wrap(how,grid-(done?F.width(done,'text')+8:0));const head=name?how?24+how.length*15:20:0;list.forEach((b,i)=>Object.assign(b,b.row?{x:0,y:i*pitch,w:grid,h:pitch}:{x:i%5*pitch,y:Math.floor(i/5)*pitch,w:pitch,h:pitch}));
-  return{x:L.mid-((grid+10)>>1),y:L.y+16+head,w:grid+10,grid,h:L.h-16-34-head,all:list.at(-1).y+pitch,list,name,count,how,done,head};}
+const FOOT=32,FEET=56; // the small button and the height of the strip under the squares
+function fill(list,name,count){const pitch=33,grid=162;const head=name?20:0;list.forEach((b,i)=>Object.assign(b,b.row?{x:0,y:i*pitch,w:grid,h:pitch}:{x:i%5*pitch,y:Math.floor(i/5)*pitch,w:pitch,h:pitch}));
+  return{x:L.mid-((grid+10)>>1),y:L.y+16+head,w:grid+10,grid,h:L.h-16-(WEAR&&open?FEET:34)-head,all:list.at(-1).y+pitch,list,name,count,head};}
 // the squares of one part. In the wardrobe everything can be tried on; in the creation locked pieces stay a secret
 function squares(k){const l=look(),scheme=k==='scheme';
   if(k==='hair'){const all=O.HAIR.map(id=>({id:'c-'+id,label:HAIR[id]+' hair',on:l.hair===id,icon:[st.cls,'head',st.cls==='elf'?'long':'short',l.scheme,id],f:()=>{l.hair=id;put();}}));return fill(all,HAIR[l.hair],'');}
@@ -170,7 +172,13 @@ function squares(k){const l=look(),scheme=k==='scheme';
   if(!WEAR)return fill([...all.filter(b=>b.ok),...all.filter(b=>!b.ok).map((b,i)=>({id:'lock-'+i+k,label:'Locked, not revealed yet',locked:true,frame:b.frame,f:()=>{note='Locked';}}))],note||cur?.label||'',count);
   for(const b of all){b.fresh=fresh.has(b.key);b.lock=!b.ok&&!b.fresh;b.label=b.label+(b.fresh?', new':b.lock?', locked':'');}
   const a=ACH[cur.key]||Rewards.BY[cur.key];
-  return fill(all,O.reward(cur.key).name,count,cur.fresh?'New!':cur.lock?a.say:'Unlocked',cur.lock?`${Math.min(a.need,a.have||0)}/${a.need}`:'');}
+  const q=fill(all,O.reward(cur.key).name,cur.fresh?'New!':count);if(cur.lock)q.tell={say:a.say.replace(/ without losing$| with any hero$/,'').replace(/with each of the \d heroes/,'per hero'), // the bag keeps it short
+    have:Math.min(a.need,a.have||0),need:a.need};return q;}
+// how a locked piece is earned: the sentence, a bar and the count
+function progress(x,y,w,q){const T=F.WORLD[st.cls],n=`${q.have}/${q.need}`,b=w-F.width(n,'text')-6,f=Math.round((b-2)*q.have/q.need);g.fillStyle=T.metal[0];g.fillRect(x,y,b,7);g.fillStyle=T.tray[0];g.fillRect(x+1,y+1,b-2,5);
+  if(f){g.fillStyle=T.metal[3];g.fillRect(x+1,y+1,f,5);g.fillStyle=T.metal[4];g.fillRect(x+1,y+1,f,1);}F.text(g,x+b+6,y+7,n,'text',T.metal[4],T.field[2]);}
+// in the strip under the squares, so the squares never move
+function tell(q){const T=F.WORLD[st.cls];const w=Math.min(L.w-14,206),x=L.mid-(w>>1)+FOOT+7,i=w-FOOT-7,t=F.wrap(q.say,i),y=L.y+L.h-FEET+((FEET-t.length*13-9)>>1);t.forEach((s,i)=>F.text(g,x,y+9+i*13,s,'text',T.text,T.field[2]));progress(x,y+t.length*13+(t.length<3?5:2),i,q);}
 // saves what the hero of the running week wears; a locked piece that was only tried on comes off when its list closes
 function put(){if(!LIVE)return;try{const l=look(),h={};for(const[k]of ROWS)h[k]=l[k];rules.dress(h);worn=structuredClone(st);}catch(e){console.error(e);st=structuredClone(worn);}}
 const shut=()=>{if(LIVE)st=structuredClone(worn);open=null;};
@@ -191,7 +199,7 @@ function buttons(){const{x,y,w,h,mid}=L,s=step(),l=look(),A=[],bw=Math.min(w-14,
   // the small buttons beside the hero
   if(!WEAR&&s!=='pick')[['bag','Gear',()=>{at=STEPS.findIndex(q=>q[0]==='gear');open=null;}],['scroll','Quests',()=>show('quest')],['help','What does this step mean?',()=>show('help')],['settings','Settings',()=>show('settings')]].forEach(([k,label,f],i)=>
     A.push({id:'side-'+k,kind:'icon',icon:k,x:W-33,y:4+i*35,w:30,h:30,label,on:k==='bag'?s==='gear':undefined,fresh:k==='scroll'&&!seen,f}));
-  if(s==='gear'&&open){bag=squares(open);A.push({id:'next',kind:'board',main:true,dir:0,x:bx,y:by,w:bw,h:25,label:LIVE&&bag.list.some(b=>b.on&&b.lock)?'Take off':'Done',f:shut});return A;}
+  if(s==='gear'&&open){bag=squares(open);const side=bag.tell;A.push({id:'next',kind:'board',main:true,dir:0,x:bx,y:WEAR?y+h-FEET+13:by,w:side?FOOT:bw,h:25,word:side?' ':'',label:LIVE&&bag.list.some(b=>b.on&&b.lock)?'Take off':'Done',f:shut});return A;}
   if(s==='scheme')bag=squares('scheme');
   if(s==='week')Object.keys(WEEKS).forEach((k,i)=>A.push({id:'w-'+k,kind:'week',week:k,x:bx-3,y:y+35+Math.min(14,e>>1)+i*(24+Math.min(9,e>>2)),w:bw+6,h:23+Math.min(5,e>>2),label:`${F.GLOW[k].name}, ${WEEKS[k].replace('–',' to ')} workouts`,on:st.week===k,f:()=>{st.week=k;}}));
   if(s!=='confirm')trouble='';
@@ -208,7 +216,7 @@ const scrolls={};
 function sheet(){B=buttons();P=pop?popButtons():[];note='';place($('hits'),(pop?P:B).filter(b=>b.f));const box=$('bag'),s=step();box.hidden=!bag||!!pop;
   if(bag){for(const[k,v]of Object.entries({left:bag.x-2,top:bag.y,width:bag.w+4,height:bag.h}))box.style[k]=v*L.u+'px';const all=$('all');all.style.height=Math.max(bag.h,bag.all)*L.u+'px';
     place(all,bag.list.map(b=>({...b,x:b.x+.5,y:b.y-(b.row?0:1.5)})));const now=st.cls+s+(open||'');if(bagStep!==now){bagStep=now;const on=bag.list.find(b=>b.on);box.scrollTop=scrolls[now]||(on&&on.y+33>bag.h?(on.y-(bag.h-33)/2)*L.u:0);}}
-  $('say').textContent=pop?.kind==='help'?HELP[s]:s==='gear'&&open?`${NAMES[open]}: ${bag.name}, ${bag.count}${bag.how?`. ${bag.how.join(' ')} ${bag.done}`:''}`:s==='pick'?`${STEPS[at][1]}: ${NAME[st.cls]}`:s==='week'||s==='confirm'?`Weekly goal. How many workouts? ${F.GLOW[st.week].name}, ${WEEKS[st.week].replace('–',' to ')} workouts${trouble?`. ${trouble}`:''}`:s==='scheme'?`Colors: ${bag.name}`:STEPS[at][1];}
+  $('say').textContent=pop?.kind==='help'?HELP[s]:s==='gear'&&open?`${NAMES[open]}: ${bag.name}, ${bag.count}${bag.tell?`. ${bag.tell.say}, ${bag.tell.have} of ${bag.tell.need}`:''}`:s==='pick'?`${STEPS[at][1]}: ${NAME[st.cls]}`:s==='week'||s==='confirm'?`Weekly goal. How many workouts? ${F.GLOW[st.week].name}, ${WEEKS[st.week].replace('–',' to ')} workouts${trouble?`. ${trouble}`:''}`:s==='scheme'?`Colors: ${bag.name}`:STEPS[at][1];}
 $('bag').addEventListener('scroll',()=>{down=null;scrolls[bagStep]=$('bag').scrollTop;draw();},{passive:true});
 function turn(){if(!alive)return;save();fit();sheet();order();draw();}
 function move(d){if(pop)return;if(step()==='pick'||WEAR&&!LIVE&&!open)st.cls=PICK[(PICK.indexOf(st.cls)+d+3)%3];else if(step()==='body')st.sex=st.sex==='male'?'female':'male';}
