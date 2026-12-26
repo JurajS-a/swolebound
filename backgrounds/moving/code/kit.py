@@ -97,13 +97,17 @@ def drops(n,seed,ramp,L=9,slope=-.35):
     """looping rain: each streak falls its own whole number of screen heights per loop"""
     r=np.random.default_rng(seed); c=layer()
     for i in range(n):
-        x,y=r.uniform(0,W+160),r.uniform(0,H); sp=int(r.integers(2,4)); yy=(y+TH[0]/(2*math.pi)*sp*H)%H; xx=(x+slope*yy)%W; l=int(L*r.uniform(.6,1.3)); q=ramp[int(r.integers(0,len(ramp)))]
+        x,y=r.uniform(0,W+160),r.uniform(0,H); sp=int(r.integers(1,3)); yy=(y+TH[0]/(2*math.pi)*sp*H)%H; xx=(x+slope*yy)%W; l=int(L*(.45+.4*sp)*r.uniform(.7,1.2)); q=ramp[int(r.integers(0,len(ramp)))]
         for t in range(l): c.px(xx+slope*t,yy-OY+t,q)
     return c
+def notch(dx,w,base,h,low,seed):
+    """the landmark's gap: a lumpy floor and steep broken walls that lean apart towards the top"""
+    v=np.abs(dx)/(w*np.where(dx<0,.125,.14))+(n1(W,max(w/11,2),seed+21)-.5)*.34
+    return base-h*(low+(n1(W,max(w/16,2),seed+22)-.5)*.10+.55*np.clip((v-.34)/.66,0,None)**1.5)
 def peak(c,x,base,w,h,ramp,seed,snow=None):
     """the notched mountain seen from nearer: ridges and gullies instead of two flat sides"""
     xx=np.arange(W); u=np.abs(xx-x)/w; p=base-h*np.clip(1-u,0,1)**.85-(n1(W,max(w/7,3),seed)-.5)*h*.16-(n1(W,max(w/26,2),seed+9)-.5)*h*.05
-    nt=np.abs(xx-x)<w*.09; p=np.where(nt,base-h*.66+np.abs(xx-x)*.12,p); m=(Y>=p[None,:])&(Y<base)&(np.abs(X-x)<w); d=Y-p[None,:]
+    cut=notch(xx-x,w,base,h,.64,seed); nt=cut>p; p=np.maximum(p,cut); m=(Y>=p[None,:])&(Y<base)&(np.abs(X-x)<w); d=Y-p[None,:]
     a=noise(max(w/7,4),max(h/3,6),seed+1,4); a=(a+np.roll(a,(3,2),(0,1)))/2; gx=np.roll(a,-3,1)-np.roll(a,3,1); spur=np.abs(((X-x)/w*7+(noise(w/5,h/3,seed+2,3)-.5)*3.2+d/h*1.2*np.sign(X-x))%2-1)
     L=.50-np.clip((X-x)/w*2.2,-.16,.20)+gx*3.4*min(1,w/90)+(spur-.5)*.34-np.where(nt[None,:],.22,0)+np.clip(d/h-.6,0,1)*.15; L=np.where(~nt[None,:]&(np.abs(X-x+w*.09)<2),L-.2,L)
     c.paint(m,np.clip(L,0,.999),ramp,.1)

@@ -45,9 +45,9 @@
    "src": "front-move.png",
    "kind": "frames",
    "x": 102,
-   "y": 57,
+   "y": 179,
    "w": 285,
-   "h": 365,
+   "h": 243,
    "cols": 4,
    "n": 16,
    "fps": 6

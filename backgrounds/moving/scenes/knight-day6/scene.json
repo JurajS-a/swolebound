@@ -38,9 +38,9 @@
    "src": "causeway-move.png",
    "kind": "frames",
    "x": 29,
-   "y": 197,
+   "y": 168,
    "w": 448,
-   "h": 138,
+   "h": 158,
    "cols": 4,
    "n": 16,
    "fps": 7

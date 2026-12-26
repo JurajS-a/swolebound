@@ -107,6 +107,8 @@ const gained=m=>{const a=before()[m],b=levels()[m];return b>a&&st.fed.includes(m
 // ---- where things are
 const floor=()=>ui.H-(full()?48:last()?104:game.demo?98:58),full=()=>!stance();
 const hx=()=>last()&&!st.pop?(ui.W>>1)-24:(ui.W>>1)-2-(full()&&mode()==='trained'&&st.fed.length&&st.fed.length<5?st.pop==='muscle'||cur?.show?20:st.pop?0:12:0);
+// the camps are composed around a place left of the middle, so that both ends of the camp stay in view
+const sx=()=>hx()-(mode()==='rest'&&!last()?cls==='knight'?24:34:0);
 const tight=()=>ui.H<352&&full(); // on short phones headgear reaches up to the week, so the day stands on the left and the time on the right
 const slabY=()=>ui.H-108,cramped=()=>ui.H<350; // on short phones the boss would hide the big words, so the button says them
 function build(){const W=ui.W,H=ui.H,B=[],M=mode(),bw=Math.floor((W-34)/7)-3;
@@ -148,7 +150,7 @@ function ring(g,x,y){const P=[];for(let a=20;a<=160;a+=1.5){const k=a*Math.PI/18
 function breathe(g,p,X,Y){const c=image(p,true);if(game.calm||(ui.clock>>3)&1)return g.drawImage(c,X,Y);const b=190;g.drawImage(c,0,b,p.W,p.H-b,X,Y+b,p.W,p.H-b);g.drawImage(c,0,0,p.W,b,X,Y+1,p.W,b);}
 function enemy(g){if(!foe||!last()||st.pop==='muscle'||w.fight.outcome==='won')return;const j=foe.j,o=j.stand?.foot||[96,200],a=j.at||[270,338],x=Math.round(hx()+a[0]-183-o[0]),y=Math.round(floor()+a[1]-342-o[1]);
   if(foe.idle&&!game.calm){const n=j.idle.frames||j.idle.n||16,c=j.idle.cols||4,bw=foe.idle.width/c,bh=foe.idle.height/Math.ceil(n/c),i=Math.floor(ui.clock/12*(j.idle.fps||5))%n;g.drawImage(foe.idle,i%c*bw,Math.floor(i/c)*bh,bw,bh,x,y,bw,bh);}else g.drawImage(foe.still,x,y);}
-function hero(g){const x=hx(),y=floor(),p=stance(),t=now(),M=mode();
+function hero(g){const p=stance(),x=p==='sit'?sx():hx(),y=floor(),t=now(),M=mode();
   if(p){const f=game.calm?PixelChar.CLIPS[p].still:PixelChar.frameAt(p,t).frame,s=look(tiny(p,f))||look(tiny(p,0));let X=x,Y=y;if(p==='sit'&&sc){const a=PixelChar.CLIPS.sit.at[cls];X+=a.x-sc.feet[0];Y+=a.y-sc.feet[1];}else oval(g,x+2,y-1,32,3);if(s)g.drawImage(image(s,true),...at(s,X,Y));return;}
   oval(g,x+4,y-1,56,5);if(!st.pop&&!cur)ring(g,x,y);
   if(st.pop==='muscle'){const m=st.muscle,L=flexes(m,gained(m)),end=look(L[L.length-1]);if(st.flexAt||L.every(a=>look(a))||end&&t-st.popAt>900){if(!st.flexAt)st.flexAt=t;const i=L.length>1?growing(t-st.flexAt):0;held=grown(L,i);g.drawImage(image(held),...at(held,x+(L.length>1&&i===2&&ui.clock&1?1:0),y));return;}if(held){g.drawImage(image(held),...at(held,x,y));return;}}
@@ -178,7 +180,7 @@ function moment(g){const t=now()-cur.at,W=ui.W,C=cur.tone,inn=game.calm?1:Math.m
 function top(g){const M=mode(),W=ui.W,l=left();for(const b of ui.B)if(b.kind==='bar'){A.bar(g,b.x,b.y,b.bw,w.days[b.i].status,b.i===w.day-1,game.calm?0:ui.clock);if(b.i===6)Signs.draw(g,'skull',W-20,b.y);if(b.kind==='bar'&&ui.down===b.id)R(g,b.x,b.y,b.bw,12,'rgba(255,251,224,.25)');}
   const side=tight(),t=l.h?l.h+'h':l.m+'m',gx=side?W-22-F.width(t,'text'):8;if(side)F.text(g,8,46,'Day '+w.day,'text',CREAM,A.K);else label(g,'Day '+w.day,W>>1,46);if(M==='trained'||M==='rest'){g.drawImage(A.pic('glass'),gx,side?34:36);F.text(g,gx+14,side?46:48,t,'text',CREAM,A.K);}
   const b=ui.B.find(b=>b.kind==='trouble');if(b){const x=b.x,y=b.y+(ui.down==='trouble'?1:0);for(let j=0;j<13;j++){const s=Math.floor(j/2)+1;R(g,x+7-s,y+j,s*2+1,1,A.K);if(j>1&&j<12)R(g,x+8-s,y+j,s*2-1,1,j<4?A.GOLD[3]:A.GOLD[2]);}R(g,x+7,y+5,1,4,A.K);R(g,x+7,y+10,1,1,A.K);}}
-function draw(ui,g){const W=ui.W,H=ui.H,M=mode();if(sc)ui.scene(sc,hx(),floor());else R(g,0,0,W,H,T.field[0]);step();
+function draw(ui,g){const W=ui.W,H=ui.H,M=mode();if(sc)ui.scene(sc,sx(),floor());else R(g,0,0,W,H,T.field[0]);step();
   if(!st.pop&&!cur?.big){if(M==='train')poster(g,'Time to','train');if(M==='fight'&&!cramped())poster(g,'Time to','fight');if(M==='over')poster(g,'You',w.fight.outcome==='won'?'won':'lost');}
   enemy(g);hero(g);g.drawImage(F.field(0,cls,W,30),0,H-30);g.drawImage(F.trim(cls,W,true),0,H-34);top(g);
   for(const b of ui.B){const dn=ui.down===b.id;if(b.kind==='icon')g.drawImage(b.pic,b.x+3,b.y+3+(dn?1:0)-(st.pop===b.pop?1:0));if(b.kind==='home')F.arrow(g,cls,b.x,b.y,-1,dn);if(b.kind==='muscle')tile(g,b);if(b.kind==='more')more(g,b);if(b.kind==='slab'&&!st.pop&&!cur)slab(g,b);}

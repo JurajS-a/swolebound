@@ -29,23 +29,6 @@
    "y": 0
   },
   {
-   "src": "keep-move.png",
-   "kind": "frames",
-   "x": 0,
-   "y": 204,
-   "w": 467,
-   "h": 80,
-   "cols": 4,
-   "n": 16,
-   "fps": 7
-  },
-  {
-   "src": "fog.png",
-   "kind": "still",
-   "x": 0,
-   "y": 0
-  },
-  {
    "src": "street.png",
    "kind": "still",
    "x": 0,
@@ -54,10 +37,10 @@
   {
    "src": "street-move.png",
    "kind": "frames",
-   "x": 278,
+   "x": 124,
    "y": 184,
-   "w": 41,
-   "h": 52,
+   "w": 353,
+   "h": 129,
    "cols": 4,
    "n": 16,
    "fps": 7

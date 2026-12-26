@@ -41,9 +41,13 @@ def beam(f,x0,y0,x1,y1,w,seed):
     for t in (.22,.7): q=ell(x0+(x1-x0)*t,y0+(y1-y0)*t,1.6,1.6); f.a[q]=IRON[1]
 def throne(f,x,yb):
     G=MID
-    for k in range(3): # steps
-        a,b=52-k*9,yb-k*7; q=rect(x-a,b-7,x+a,b); g=(noise(9,4,60+k)-.5)*.4; f.paint(q,np.clip(.42+g-(X-x)/a*.12-(((X+k*13)%26)<1)*.25,0,.99),G); q=rect(x-a,b-9,x+a,b-6); f.paint(q,np.clip(.86+g*.5-(X-x)/a*.1,0,.99),G); f.a[rect(x-a,b-1,x+a,b)]=G[0]
-    y=yb-21; g=(noise(6,6,71)-.5)*.35
+    # three broad steps, each with a tread you can see and a riser under it; the throne stands in the middle of the top one
+    f.a[ell(x+4,yb,62,4)&(Y>=yb-3)]=FLO[0]
+    for k in range(3):
+        a,b=58-k*9,yb-k*11; q=rect(x-a,b-6,x+a,b); g=(noise(9,4,60+k)-.5)*.4; f.paint(q,np.clip(.36+g-(X-x)/a*.10-(((X+k*13)%26)<1)*.22,0,.99),G); f.a[rect(x-a,b-1,x+a,b)]=G[0]
+        q=f.poly([(x-a-1,b-6),(x+a,b-6),(x+a-6,b-12),(x-a+5,b-12)]); f.paint(q,np.clip(.80+g*.5-(X-x)/a*.08-(np.abs(((X-x)*(1+(b-6-Y)*.02)+k*13)%26)<1)*.25,0,.99),G); f.a[rect(x-a-1,b-6,x+a,b-5)]=G[6]
+    y=yb-29; g=(noise(6,6,71)-.5)*.35
+    f.a[f.poly([(x-26,y-1),(x+28,y-1),(x+37,y+1),(x-22,y+1)])]=G[2]   # its shadow on the step
     bk=f.poly([(x-19,y),(x-19,y-84),(x-13,y-92),(x-9,y-88),(x,y-104),(x+9,y-88),(x+13,y-92),(x+19,y-84),(x+19,y)]); obj(f,bk,.62+g-(X-x)/90.,G)
     inn=f.poly([(x-12,y-20),(x-12,y-76),(x,y-90),(x+12,y-76),(x+12,y-20)]); f.paint(inn,np.clip(.26+g-(X-x)/80.+(X-x<-9)*-.15,0,.99),G); f.a[edge(inn)&(X<=x)]=G[0]
     cr=rect(x-1,y-74,x+2,y-52)|rect(x-6,y-68,x+7,y-65); f.paint(cr,.55,G) # cross cut in the back
@@ -70,16 +74,13 @@ def clouds(k):
     return cloudtile(0,hx('98a6b2 aeb8be c2c8c8 d6d8d0 eceade'),[[(60,20,100,34,130,3),(230,34,90,30,120,4),(400,18,110,36,130,5)],[(150,-50,120,34,150,7),(330,-62,100,30,130,8),(470,-44,90,26,110,9)]][k],(-.3,-.8),.3)
 def frame():
     b=back(); f=layer(); r=np.random.default_rng(9)
-    # bare flagpole behind the throne, its rope still knocking in the wind
-    px=212; m=rect(px-2,-74,px+2,190); f.paint(m,np.clip(.72-(X-px)*.18+(noise(3,20,5)-.5)*.3,0,.99),hx('2c2430 5c4a48 8c7460 b89c78 dcc49c')); f.a[rect(px+1,-74,px+2,190)]=hx('2c2430')[0]; obj(f,ell(px,-77,4.5,4.5),.7-(X-px)*.07,hx('5b3021 935a26 c78b32 ebbd55 fbe79a')); obj(f,rect(px-1,-66,px+8,-63),.6,IRON)
-    for y in range(-64,150): t=(y+64)/214.; f.px(px+6+2.4*math.sin(t*3.14)*math.sin(TH[0]-t*5)-t*2,y,hx('8f683e d8b878')[(y//3)%2])
     fl=Y>=196; f.a[fl]=FLO[1]; flags(f,fl,190,232,FLO,31,bw=52,rows=5.0,ext=.02)
     sh=fl&(Y<203); f.shift(sh,[(FLO[i],FLO[max(i-2,0)]) for i in range(1,7)])
     throne(f,190,206)
-    for x,yb,w,t,rp,s,bk in [(148,205,20,18,MID,3,False),(326,205,20,64,MID,5,True),(96,214,30,-10,MID,7,False),(386,214,30,30,MID,8,True),(24,232,46,-70,STO,11,False),(458,232,46,-40,STO,12,False)]:
+    for x,yb,w,t,rp,s,bk in [(148,205,20,18,MID,3,False),(326,205,20,64,MID,5,True),(82,214,30,-10,MID,7,False),(386,214,30,30,MID,8,True),(24,232,46,-70,STO,11,False),(458,232,46,-40,STO,12,False)]:
         f.a[ell(x+w*.35,yb,w*1.0,w*.16+1)]=FLO[0]; column(f,x,yb,w,t,rp,s,bk)
     banner(f,137,56,24,66,hx('4c1428 781c2c a82c30 d04a38'),3,0); banner(f,316,96,20,50,hx('4c1428 781c2c a82c30 d04a38'),8,1.6)
-    beam(f,120,150,164,214,9,21); beam(f,300,205,372,226,10,24); beam(f,352,150,402,224,11,27); beam(f,40,230,122,222,11,30)
+    beam(f,120,150,164,214,9,21); beam(f,300,205,372,226,10,24); beam(f,352,150,402,224,11,27); beam(f,20,230,96,222,11,30)
     for x,y,a in [(306,212,8),(318,219,11),(332,214,8),(341,224,9),(156,216,7),(146,221,9),(134,217,8),(352,231,7),(130,228,5),(300,220,4)]: rk=y+a*.4; f.a[ell(x+2,rk,a*1.2,a*.35)]=FLO[0]; obj(f,ell(x,y,a,a*.72)&(np.abs((X-x)+(Y-y)*.4)<a*.86)&(Y<rk),.60-(X-x)/a*.24-(Y-y)/a*.22+(noise(4,4,x)-.5)*.3,MID); snowcap(f,ell(x,y,a,a*.72)&(Y<rk),x,2)
     # daylight falls through the open roof: one hard edged pool on the floor
     p=((X-246)/92.)**2+((Y-228)/26.)**2+(noise(14,4,55)-.5)*.35; f.shift(fl&(p<1),[(FLO[i],FLO[min(i+1,6)]) for i in range(5,0,-1)])
@@ -87,6 +88,6 @@ def frame():
     for k in range(34): # snow blown into the corners, and grass in the joints
         x=int(r.choice([r.uniform(142,172),r.uniform(300,336),r.uniform(0,142),r.uniform(336,480)])); y=r.uniform(204,236)
         if abs(x-236)>64: q=((X-x)/r.uniform(6,15))**2+((Y-y)/r.uniform(1.2,2.6))**2<1; f.paint(q&fl,np.clip(.85-(Y-y)*.18,0,.99),SNOW)
-    for x,y in [(171,232),(159,244),(318,240),(328,262),(148,268),(206,204),(300,300),(170,302),(110,250),(380,262)]: f.grass(range(x-6,x+7),y,8,MOSS,r,.8,2.6,1.6)
+    for x,y in [(171,232),(159,244),(318,240),(328,262),(148,268),(238,214),(300,300),(170,302),(110,250),(380,262)]: f.grass(range(x-6,x+7),y,8,MOSS,r,.8,2.6,1.6)
     return dict(back=b,front=f)
 TITLE='The roofless hall'; CLS='knight'; SHADE=[(FLO,3,0),(MOSS,3,0),(SNOW,2,0)]; DRIFT='snow'

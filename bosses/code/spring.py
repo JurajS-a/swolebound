@@ -45,7 +45,6 @@ def frame():
         for k in range(5): # ferns
             a=(k-2)*.55+.08*math.sin(TH[0]+x+k); L=9-abs(k-2)
             for z in range(int(L)): t=z/L; f.px(x+math.sin(a)*z,y-math.cos(a)*z+t*t*4,FERN[min(4,1+int(t*3)+(k<2))]); f.px(x+math.sin(a)*z+1,y-math.cos(a)*z+t*t*4+1,FERN[1+(k<2)])
-    for x,y,a in [(158,232,9),(326,240,11),(300,206,8)]: s=ell(x,y,a,2.4)&(noise(4,2,x)>.3); f.paint(s,.8,SNOW); f.a[s&~np.roll(s,-1,0)]=SNOW[0]
     for x,y,l,s in [(150,20,60,1),(166,66,46,2),(312,34,64,3),(326,88,40,4),(120,0,60,5),(360,40,60,6)]: clump(f,x+7,y,11,5,LEAF,r,.5,2.2); vines(f,x,y,l,s)
     d=Y>290; f.shift(d,[(FLOOR[i],FLOOR[max(i-1,0)]) for i in range(1,7)])
     return dict(back=b,front=f)

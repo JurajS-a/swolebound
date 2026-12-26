@@ -29,17 +29,6 @@
    "y": 0
   },
   {
-   "src": "keep-move.png",
-   "kind": "frames",
-   "x": 0,
-   "y": 204,
-   "w": 467,
-   "h": 80,
-   "cols": 4,
-   "n": 16,
-   "fps": 7
-  },
-  {
    "src": "camp.png",
    "kind": "still",
    "x": 0,

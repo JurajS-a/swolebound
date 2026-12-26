@@ -65,7 +65,7 @@ class C:
             u=r.uniform(-1,1); h=top(u)*r.random()**.6; P.append((bx+u*sp,by-h,2.5+r.random()*4+max(top(u)-h*.7,0)*.2*r.random()+(3 if h<top(u)*.6 else 0)))
         P.sort(key=lambda q:q[1]); keep=s.a[int(by)+OY:].copy(); s.puffs(P,ramp,seed,light,depth,by-ht*1.1,by+4); s.a[int(by)+OY:]=keep
         for k in range(int(sp*.9)):   # torn flat base
-            x=int(bx+r.normal(0,.5)*sp); y=int(by+r.integers(-1,4)); L=int(r.integers(4,15)); i=int(r.integers(0,2)); 
+            x=int(bx+min(max(r.normal(0,.5),-.8),.7)*sp); y=int(by+r.integers(-1,4)); L=int(r.integers(4,15)); i=int(r.integers(0,2)); 
             if 0<=y+OY<H: s.a[y+OY,max(x,0):max(min(x+L,W),0)]=ramp[i+(y<by)]
     def trunk(s,cx,w,y0,y1,ramp,seed,flare=0,light=-.6,streak=.5,lean=0,wob=1):
         e=n1(H,22,seed)-.5; e2=n1(H,17,seed+1)-.5; t=np.clip((Y[:,0]-y0)/(y1-y0),0,1)
