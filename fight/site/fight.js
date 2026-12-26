@@ -218,7 +218,7 @@ async function open(host,game,params){
     const part=o.n>=wk.all.length?1:wk.all.slice(0,o.n).reduce((a,e)=>a+e.volume,0)/Math.max(1,wk.all.reduce((a,e)=>a+e.volume,0));total(g,10,y+37,wk,part,slim?28:34);
     const L=facts(wk).concat(gearLine()),col=i=>i===0&&won?'#8ce078':i===2?GOLD[2]:T.text,tw=loudWord(num(wk.kg||wk.reps||0),slim?28:34,PALES).width+34,wide=t=>F.width(t,'text'),right=(t,Y,c)=>slope(g,W-8-wide(t),Y-Math.round((W-8-wide(t))*UP),t,'text',c);
     let Y=y+31;if(hw+wide(L[0])<W-6&&L.slice(1).every(t=>tw+wide(t)<W-10))L.forEach((t,i)=>{right(t,Y-(i?0:12),col(i));Y+=14;});
-    else{Y=y+70;let x=10;L.forEach((t,i)=>{if(x>10&&x+wide(t)>W-8){x=10;Y+=15;}x+=slope(g,x,Y-Math.round((x-10)*UP),t,'text',col(i))+12;});Y+=5;}
+    else{Y=y+(wk.all.length?70:36);let x=10;L.forEach((t,i)=>{if(x>10&&x+wide(t)>W-8){x=10;Y+=15;}x+=slope(g,x,Y-Math.round((x-10)*UP),t,'text',col(i))+12;});Y+=5;}
     const y0=Math.max(y+74,Y+15),n=o.room=Math.max(0,Math.floor((H-40-y0)/17)+1),shown=wk.all.slice(0,o.n),top=o.top=cl(o.hand?o.top:shown.length-n,0,Math.max(0,shown.length-n));shown.slice(top,top+n).forEach((e,i)=>line(g,T,7,y0+i*17,W-14,e,o.hand||o.n>=wk.all.length&&tick-o.last>5?9:top+i===shown.length-1?Math.min(9,tick-o.last):9));
     if(wk.all.length>n&&o.n>=wk.all.length){const h=n*17-6,k=Math.max(8,Math.round(h*n/wk.all.length)),Y=y0-10+Math.round((h-k)*top/(wk.all.length-n));R(g,W-4,Y-Math.round(W*UP),2,k,T.metal[3]);}}
   const gear=n=>{const[a,b,c]=n.split('/');return a==='scheme'?Outfit.SCHEMES[b]?.name||b:Outfit.ITEMS[a]?.[b]?.find(i=>i[0]===c)?.[1]||c||n;};
