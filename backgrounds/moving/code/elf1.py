@@ -3,11 +3,11 @@ MIST=hx('f6f0b8 e4e8a4 c6d894 a2c488 7eac7e 5e9276'); GR=hx('10262e 173a38 22543
 WAT=hx('16302e 24463a 3c5e48 5e7c56 8aa068 b8c67e e4e4a4'); BARK=hx('0e1a24 182a30 2a3e3a 465442 6e6e48 a89454')
 WOOD=hx('1a262c 33403c 57564a 82765a b0986c dcc48c'); WIL=hx('242a2c 4c4438 7a6444 aa8854 d4b474 f2dea0'); THA=hx('2a322e 4c4e38 746c44 a08e54 ccb46c f0dc98')
 def mountain(c,x,base,w,h,ramp,seed):
-    """the landmark: pale peak with a deep square notch"""
+    """the landmark: pale peak with a deep notch, its walls broken, not sawn"""
     xx=np.arange(W); u=np.abs(xx-x)/w; p=base-h*np.clip(1-u,0,1)**.85-(n1(W,max(w/7,3),seed)-.5)*h*.16
-    nt=np.abs(xx-x)<w*.09; p=np.where(nt,base-h*.62,p)
+    cut=notch(xx-x,w,base,h,.62,seed); nt=cut>p; p=np.maximum(p,cut)
     m=(Y>=p[None,:])&(Y<base)&(np.abs(X-x)<w); g=noise(max(w/9,3),max(h/3,4),seed+1,3)
-    L=np.where(X<x+(g-.5)*w*.5,.78,.30)+(g-.5)*.5; L=np.where((np.abs(X-x)<w*.09)&(Y<base-h*.5),.45,L); c.paint(m,np.clip(L,0,.999),ramp)
+    L=np.where(X<x+(g-.5)*w*.5,.78,.30)+(g-.5)*.5; L=np.where(nt[None,:]&(Y<base-h*.5),.45,L); c.paint(m,np.clip(L,0,.999),ramp)
 def region():
     r=np.random.default_rng(21); wl=150; b=layer()
     g=np.hypot((X-275)/330,(Y-112)/170); b.paint(Y<wl,np.clip(g*.95+(noise(70,16,1)-.5)*.28,0,.999)[:],MIST,.4)
@@ -36,7 +36,7 @@ def region():
 def house(l,x,yb,s,seed,door=True):
     """round woven willow house on stilts; yb=water line, s=scale"""
     fl=yb-int(34*s); hw=int(30*s); hh=int(34*s)
-    for q,dy in [(-.8,-2),(-.3,2),(.3,2),(.8,-2)]:
+    for q,dy in [(-.8,2),(-.3,2),(.3,2),(.8,2)]:
         px_=int(x+q*hw); w=max(3,int(5*s)); m=rect(px_-w//2,fl,px_-w//2+w,yb+dy); obj(l,m,.6-(X-px_)/w*.6+(noise(1.5,12,seed+int(q*9))-.5)*.4,BARK)
         wet=yb-int(17*s); l.shift(m&(Y>=wet),[(BARK[i],BARK[max(i-2,0)]) for i in range(1,6)]); l.a[m&(Y>=wet)&(Y<wet+2)]=BARK[0]; l.a[m&(Y==wet-1)]=WAT[4]
     thick(l,x-.8*hw,fl+4,x+.3*hw,yb-int(18*s),2,BARK,.5); thick(l,x+.8*hw,fl+4,x-.3*hw,yb-int(18*s),2,BARK,.4)
@@ -62,7 +62,7 @@ def fore(reg):
     ms_=hx('10262e 1c4a3c 367044 72a048 b4c85c')
     r=np.random.default_rng(8)
     # houses stand in the water behind the walkway, with their own reflection
-    for x,yb,s,sd in [(404,174,.58,71),(28,184,.8,61),(96,194,1.05,51),(300,190,1.0,81)]:
+    for x,yb,s,sd in [(404,174,.58,71),(28,184,.8,61),(62,194,1.05,51),(264,190,1.0,81)]:
         l=layer(); house(l,x,yb,s,sd); reflect(reg,l,yb,WAT,sd,dim=.8,bias=-.03); over(MID,l)
         for q in (-.8,-.3,.3,.8): reg.a[OY+yb:OY+yb+1,int(x+q*30*s)-5:int(x+q*30*s)+6]=WAT[5]
     f=layer()
@@ -74,7 +74,7 @@ def fore(reg):
     m=(X>345)&(X<420)&(Y>yt+2)&(Y<yb); q=Y-yt; q=q+np.round(sway(0,1.4)*np.sin(np.clip((X-344)/76.,0,1)*math.pi)); ne=m&((((X+q)%6).astype(int)==0)|(((X-q)%6).astype(int)==0)); f.a[ne]=rp[3]; f.a[ne&(q>16)]=rp[2]
     for x in range(348,418,8):
         y=int(142+(x-340)*(24/84.)+20*((x-340)/84.)*(1-(x-340)/84.)+20+18*math.sin((x-344)/76*math.pi)); f.a[OY+y:OY+y+3,x:x+3]=hx('b4442c')[0]; f.a[OY+y,x:x+2]=hx('e08a3c')[0]
-    for x,h in [(281,20),(323,23)]: q=round(sway(x,.9)); f.line(x,157,x+q,165,rp[1]); trap(f,x+q,164,h)
+    for x,h in [(245,20),(287,23)]: q=round(sway(x,.9)); f.line(x,157,x+q,165,rp[1]); trap(f,x+q,164,h)
     for x,y,a in [(196,286,11),(214,293,8),(176,300,9),(286,276,9),(306,283,12),(272,312,13),(236,330,10),(120,290,10),(380,296,12),(60,300,9),(420,280,8)]:   # lily pads
         x+=round(sway(x*3,.8)); f.a[ell(x+1,y+1.6,a,a*.34)]=WAT[0]; e_=ell(x,y,a,a*.34)&~((np.abs(Y-y+(X-x)*.25)<1.2)&(X>x)); obj(f,e_,.62-(X-x)/a*.2+(noise(4,2,int(a))-.5)*.4,ms_)
     for x,y in [(306,279),(196,283),(380,292)]:

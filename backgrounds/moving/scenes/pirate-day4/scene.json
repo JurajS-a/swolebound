@@ -50,9 +50,9 @@
    "src": "sea-move.png",
    "kind": "frames",
    "x": 0,
-   "y": 91,
+   "y": 90,
    "w": 480,
-   "h": 276,
+   "h": 277,
    "cols": 4,
    "n": 16,
    "fps": 6

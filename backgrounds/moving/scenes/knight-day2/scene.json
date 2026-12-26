@@ -56,9 +56,9 @@
    "src": "bridge-move.png",
    "kind": "frames",
    "x": 0,
-   "y": 288,
+   "y": 287,
    "w": 480,
-   "h": 192,
+   "h": 193,
    "cols": 4,
    "n": 16,
    "fps": 7

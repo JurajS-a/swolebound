@@ -5,7 +5,7 @@ const privacy=()=>{location.href='privacy.html';};
 // the camp above, a panel with a sign below
 async function page(root,game,o){const cls=game.rules?.state().week?.cls||'knight',T=F().WORLD[cls];let sc=null;
   const ui=PixelStage(root,game,{label:o.label,escape:o.escape,build:ui=>o.build(ui,ui.H-o.high(ui)),
-    draw(ui,g){const h=o.high(ui),y=ui.H-h,W=ui.W;if(sc)ui.scene(sc,W>>1,y-14);else{g.fillStyle=T.field[0];g.fillRect(0,0,W,ui.H);}
+    draw(ui,g){const h=o.high(ui),y=ui.H-h,W=ui.W;if(sc)ui.scene(sc,(W>>1)-24,y-14);else{g.fillStyle=T.field[0];g.fillRect(0,0,W,ui.H);}
       g.drawImage(F().field(0,cls,W,h),0,y);const s=o.sign?.();g.drawImage(F().trim(cls,W,!!s),0,y-4);if(s){const w=Math.min(W,215);g.drawImage(F().sign(cls,w,s),(W-w)>>1,y-15);}
       ui.paint(cls);o.draw(ui,g,y,(t,Y,c)=>F().middle(g,W>>1,Y,t,'text',c||T.text,T.field[2]),T,cls);}});
   try{sc=await game.scene('knight-rest');}catch{}

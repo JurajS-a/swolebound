@@ -8,7 +8,7 @@ EVE=('182444','68747c','fccc84',.55,.86); OVER=('30484c','8c9c94','dce0cc',.45,.
 def boat(f,x,y,L,tilt,seed,ferns,r):
     """open boat lying on its side: dark inside, planked hull below"""
     t=(X-x)/L; cy=y+(X-x)*tilt; top=cy-10*np.abs(t)**2.4; hull=13*np.sqrt(np.clip(1-np.abs(t)**2.8,0,1))
-    f.a[ell(x+4,y+15,L*1.02,5)]=MUD[0]
+    f.a[ell(x+3,y+13,L*.86,3.6)]=MUD[0]
     m=(np.abs(t)<1)&(Y>=top)&(Y<cy+hull+2); pl=((Y-top)/4.2); obj(f,m,.60-(Y-cy)/38.-(pl%1<.22)*.35-t*.12+(noise(16,1.6,seed)-.5)*.5,WOOD)
     ins=(np.abs(t)<.96)&(Y<top+1)&(Y>=top-7*np.sqrt(np.clip(1-np.abs(t)**2,0,1))); obj(f,ins,.18+(noise(12,2,seed+1)-.5)*.25,WOOD)
     f.a[(np.abs(t)<1)&(np.abs(Y-top)<1.1)]=WOOD[4]
@@ -30,28 +30,35 @@ def d2():
     r=np.random.default_rng(5); reg=grade(elf1.region(),*OVER); f=layer(); mudflat(f,176,31,r); f=grade(f,'24343a','8c8c78','d8d4b8',.18)
     sk=hx('3c5e58 5e7c6c 8aa088 b4c4a4 d4dcc0')
     for x,y,rx,ry in [(222,186,40,3.5),(380,192,56,4),(60,192,40,3),(196,248,44,5),(330,262,46,6),(90,274,50,7),(420,250,40,5),(236,312,60,9),(130,340,40,7),(372,326,48,8)]: puddle(f,x,y,rx,ry,sk,int(x+y))
-    for x,y0,y1,s in [(158,146,208,3),(262,160,196,4),(396,140,204,5),(334,120,186,8)]:   # leftover posts, high water mark far above the mud
-        post(f,x,y0,y1,6,s,wet=y0+16)
+    for x,y0,y1,s in [(158,146,208,3),(222,160,196,4),(396,140,204,5),(292,120,186,8)]:   # leftover posts, high water mark far above the mud
+        f.a[ell(x+3,y1-1,7,2)]=MUD[0]; post(f,x,y0,y1,6,s,wet=y0+16); f.a[ell(x,y1,5,1.4)]=MUD[2]
     # the last boards of the walkway
-    for k in range(9): x=112-k*13; board(f,f.poly([(x,206),(x+11,206),(x+9-k,232),(x-3-k,232)]),WOOD,60+k,.55,'y')
-    board(f,rect(0,231,110,238),WOOD,70,.4); thick(f,120,212,150,228,8,WOOD,.55,4)
-    for x in (18,96): post(f,x,232,262,9,x,wet=236)
-    boat(f,298,196,42,.10,11,True,r); boat(f,400,232,56,-.09,12,False,r)
-    for x,y,a in [(262,212,5),(346,216,6),(30,300,12),(300,300,8),(440,290,11),(152,296,7)]: rock(f,x,y,a,a*.6,ROK,int(x),shadow=MUD[0])
+    for k in range(9): x=95-k*13; board(f,f.poly([(x,206),(x+11,206),(x+9-k,232),(x-3-k,232)]),WOOD,60+k,.55,'y')
+    board(f,rect(0,231,93,238),WOOD,70,.4); thick(f,126,215,156,229,8,WOOD,.55,4)
+    for x in (18,84): post(f,x,232,262,9,x,wet=236)
+    boat(f,256,196,42,.10,11,True,r); boat(f,400,232,56,-.09,12,False,r)
+    for x,y,a in [(222,211,5),(350,216,6),(30,300,12),(300,300,8),(440,290,11),(152,296,7)]: rock(f,x,y,a,a*.6,ROK,int(x),shadow=MUD[0])
     dip=TH[0]>4.2; q=EGRET if not dip else ["..........","..........","..........","..........","..........","..........","..wWWWWW..",".wWWWWWWW.","WWWWWWWwWW",".wWWWW..WW","...k.k...o","...k.k...o","...k.k....","...k..k..."]
-    sprite(f,318,172,q,dict(W=BIR[5],w=BIR[3],o=hx('e8a03c')[0],k=BIR[0]))
+    sprite(f,276,172,q,dict(W=BIR[5],w=BIR[3],o=hx('e8a03c')[0],k=BIR[0]))
     for x in range(0,480,7):
         if r.random()<.5 and not 160<x<250: f.grass([x+q for q in range(5)],lambda z:182+r.integers(0,6),12,MS,r,.8,3)
     f.trunk(470,34,-120,360,BARK,44,12,light=-.4,streak=.6,wob=.4)
     for q in range(0,490,36): f.leaves(q,-112+(q*31%20)+abs(q-240)*.05,34,16,560,GR[:5],r,size=4,sw=1)
     return dict(forest=reg,mudflat=f)
 # ---------- region 2: limestone gorge
-def cliff(c,ex,side,ramp,seed,top=-140,bottom=360,band=17,k=0):
+def cliff(c,ex,side,ramp,seed,top=-140,bottom=360,band=17,k=0,turf=None,foot=False):
     """banded rock wall; side=-1 fills to the left of ex"""
-    e=ex+(np.floor(n1(H,26,seed)*9)*4-16)[:,None]+(n1(H,7,seed+1)*6)[:,None]+(np.maximum(Y-60,0)*.16*(-side)); m=((X<e) if side<0 else (X>e))&(Y>=top)&(Y<bottom)
+    e=ex+(np.floor(n1(H,26,seed)*9)*4-16)[:,None]+(n1(H,7,seed+1)*6)[:,None]+(np.maximum(Y-60,0)*.16*(-side)); m=((X<e) if side<0 else (X>e))&(Y>=top+(np.floor(n1(W,15,seed+8)*7)*3-9+n1(W,4,seed+9)*4)[None,:])&(Y<bottom+(n1(W,8,seed+7)*5)[None,:])
     yy=Y+(noise(60,30,seed+2,2)-.5)*18; b=(yy%band)/band; d=np.abs(X-e); lay=((np.floor(yy/band)*37.7+seed)%5)/5
     vc=np.abs(noise(9,34,seed+4,2)-.5)<.03; L=.60+(lay-.5)*.22-(b>.80)*.34+(b<.14)*.18+(noise(8,14,seed+5)-.5)*.5-vc*.28-np.clip(1-d/7,0,1)*(.25 if side<0 else -.22)+k
-    c.paint(m,np.clip(L,0,.999),ramp,.1); return m,e
+    if foot: L=L-np.clip((Y-bottom+16)/16.,0,1)*.22
+    c.paint(m,np.clip(L,0,.999),ramp,.1)
+    if turf:   # a grassy rim, so the wall visibly ends at the top
+        for w in range(5): q=m&~np.roll(m,w+1,0)&(Y<top+16)&(n1(W,3,seed+w)[None,:]>w*.17); c.paint(q,np.clip(.85-w*.16+(noise(3,2,seed)-.5)*.5,0,.99),turf)
+    if foot:   # fallen blocks where the wall meets the ground
+        r=np.random.default_rng(seed); x1=float(e[min(int(bottom)+OY-1,H-1),0]); n=5
+        for z in range(n): u=z/(n-1.); a=[9,4,7,5,3][z]*(.85+r.random()*.3); xx=x1+side*(34-u*46)+r.normal(0,2); rock(c,xx,bottom+1+r.uniform(-1,3)+u*2,a,a*.72,ramp,int(seed+z),shadow=ramp[0])
+    return m,e
 def sidetree(c,x,y,d,r,ramp,s=1.):
     for q in range(int(16*s)): c.px(x+d*q,y-q*q*.035/s,BARK[1]); c.px(x+d*q,y-q*q*.035/s+1,BARK[0]); c.px(x+d*q,y-1-q*q*.035/s,BARK[3])
     for k in range(4): clump(c,x+d*(12+k*4)*s,y-(8+k%2*6)*s,9*s,5.5*s,ramp,r,1,2.6)
@@ -62,18 +69,21 @@ def gorge():
     r=np.random.default_rng(8); c=layer()
     peak(c,262,180,86,98,hx('84a8a0 9cb8a8 b4c8b0 ccd8b8 e4e4c4 f4f0d0'),5)
     c.paint((Y>=150)&(Y<186),np.clip(.9-(Y-150)*.02+(noise(20,5,3)-.5)*.8,0,.99),hx('94b8a0 a8c8a8 c0d6b0'))
+    hl=150-(n1(W,34,71)-.35)*17-(n1(W,7,72)-.5)*4; m=(Y>=hl[None,:])&(Y<164); c.paint(m,np.clip(.86-(Y-hl[None,:])*.05+(noise(7,3,73)-.5)*.7,0,.99),hx('84ac98 98bca0 accaa8 bcd4b0'))
+    for x in range(176,350,4): c.leaves(x,hl[x]+1,4,2.4,10,hx('84ac98 98bca0 accaa8 c4d8b4'),r,size=1)
     for x in range(180,346,5): c.leaves(x,178+r.normal(0,2),9,6,50,hx('6c9c88 80ac90 98bc98 b4cca4'),r,size=1)
-    far=hx('8ca49a a4b8a4 bccab0 d4dabc e8e8c8')
-    cliff(c,188,-1,far,31,top=20,band=12); cliff(c,322,1,far,34,top=6,band=12)
+    far=hx('8ca49a a4b8a4 bccab0 d4dabc e8e8c8'); tf=hx('4c7c50 6c9858 94b464 bccc78')
+    m=(Y>=163)&(X>60)&(X<430); c.paint(m,np.clip(.7-(Y-163)*.003+(noise(24,8,6)-.5)*.6,0,.99),hx('74948a 90ac98 accaa8 c4d8b4'))   # the valley floor, first, so every wall can stand on it
+    cliff(c,188,-1,far,31,top=20,bottom=172,band=12,foot=True); cliff(c,322,1,far,34,top=6,bottom=172,band=12,foot=True)
     mid=hx('64807c 84988a a8b498 c8cca8 e4e0b8 f4eec8')
-    cliff(c,168,-1,mid,41,top=-36,band=15,k=-.06); cliff(c,336,1,mid,44,top=-58,band=15,k=.05)
-    # the drop: thin stream far below, seen between the walls
-    m=(Y>=186)&(X>120)&(X<390); c.paint(m&~(solid(c)&(Y<190)),np.clip(.7-(Y-186)*.004+(noise(24,8,6)-.5)*.6,0,.99),hx('5c7c78 74948a 90ac98 accaa8 c4d8b4'))
-    cliff(c,150,-1,hx('4c6468 6c807c 90a08c b4b898 d4d0a8 ece4bc'),51,top=60,band=16,k=-.08); cliff(c,356,1,hx('4c6468 6c807c 90a08c b4b898 d4d0a8 ece4bc'),54,top=50,band=16)
-    for k in range(6): 
-        x=262+math.sin(k*1.3)*10; y=236+k*20; m=ell(x,y,9+k*4,1.6+k*.8); c.paint(m,np.clip(.7+(lnoise(9,1.5,k)-.5)*.8,0,.99),hx('6cacA4 a4d0b8 dcf0d0'.lower()))
+    cliff(c,168,-1,mid,41,top=30,bottom=188,band=15,k=.04,foot=True); mr=cliff(c,336,1,mid,44,top=-58,bottom=188,band=15,k=.05,turf=tf,foot=True)[1]
+    yy=np.clip(Y-190,0,999); sc=290+np.sin(yy*.045)*(4+yy*.07)-yy*.02; m=(Y>=190)&(np.abs(X-sc)<1.4+yy*.075+(noise(6,5,61)-.5)*3)   # one winding stream
+    c.paint(m,np.clip(.60+(lnoise(11,1.8,3)-.5)*.9,0,.99),hx('6caca4 88bcac a4d0b8 dcf0d0')); c.a[edge(m)]=hx('64989c')[0]
+    ne=hx('4c6468 6c807c 90a08c b4b898 d4d0a8 ece4bc'); nl=cliff(c,152,-1,ne,51,top=-34,band=16,k=-.08,turf=tf)[1]   # left: one front rock from the grassy top to the ground
+    nr=cliff(c,356,1,ne,54,top=50,band=16,turf=tf)[1]
     tr=hx('24483c 3c6844 5c8850 88a85c b8c878')
-    for x,y,d,s in [(150,120,1,.8),(332,96,-1,.9),(140,40,1,1),(346,10,-1,1),(118,168,1,1),(362,150,-1,1),(150,-40,1,1.1)]: sidetree(c,x,y,d,r,tr,s)
+    # every tree is rooted a few pixels inside the wall it grows from
+    for e,y,d,s in [(mr,96,-1,.9),(nl,52,1,.9),(mr,10,-1,1),(nr,150,-1,1),(nl,-27,1,1.1)]: sidetree(c,float(e[y+OY,0])-(5 if y>0 else 12)*d,y,d,r,tr,s)
     return c
 def ledge(f,ytop,x1,seed,r,face=True):
     """pale stone ground with a broken edge at x1"""
@@ -86,24 +96,28 @@ def rag(f,x,y,L,q,w=3):
     for t in range(L):
         u=t/L; xx=x+sway(x*3+t*4,3.5)*u+u*3; 
         for k in range(w): f.px(xx+k,y+t,q[min(2,int(2.6-k*.9+math.sin(t*.8+TH[0])*.5))])
+def wallfoot(f,y):
+    "blocks that broke off the near wall lie where it meets the stone ground"
+    r=np.random.default_rng(12); f.shift((X<186)&(Y<y+5+(n1(W,9,3)*4)[None,:]),[(LIM[i],LIM[max(i-2,0)]) for i in range(1,len(LIM))])
+    for x,a in [(98,10),(112,13),(129,9),(143,12),(157,8),(168,10),(179,6),(187,4)]: rock(f,x,y+r.uniform(-2,1)+(13-a)*.3,a,a*.75,LIM,int(x)+40,shadow=LIM[0])
 def d3():
-    r=np.random.default_rng(4); reg=gorge(); f=layer(); ledge(f,206,272,21,r)
+    r=np.random.default_rng(4); reg=gorge(); f=layer(); ledge(f,206,272,21,r); wallfoot(f,207)
     rp=hx('2a2e2c 5c5440 948058 c8ac74 f0dca0'); sw=sway(0,1.5)
     # bridge: deck and hand ropes hang from two posts and run out of the picture
     yd=lambda x: 222+30*4*((x-262)/280.)*(1-(x-262)/280.)*.7+sw*math.sin(max(0,min(1,(x-262)/280.))*math.pi)
     for off,yy in ((-8,-3),(0,0)):
         pass
     for x in range(266,486,7):
-        y=yd(x); w=5; m=f.poly([(x,y-6),(x+w,y-6),(x+w+3,y+4),(x+3,y+4)]); obj(f,m,.55+((x*7)%5-2)*.08-(Y-y)*.03,WOOD); f.a[OY+int(y)+4:OY+int(y)+7,x+3:x+w+3]=WOOD[1]
+        y=yd(x); w=5; m=f.poly([(x,y-6),(x+w,y-6),(x+w+3,y+4),(x+3,y+4)]); obj(f,m,.55+((x*7)%5-2)*.08-(Y-y)*.03,WOOD,out=False); f.line(x+w,y-6,x+w+3,y+3,WOOD[1]); f.a[OY+int(y)+4:OY+int(y)+7,x+3:x+w+4]=WOOD[1]
     for x in range(262,482):
         y=yd(x); f.px(x,y-7,rp[2]); f.px(x+3,y+4,rp[1]); f.px(x,y-39+((x-262)*.02),rp[2+(x//2)%2]); f.px(x,y-38+((x-262)*.02),rp[1]); f.px(x+4,y-30,rp[3-(x//2)%2]); f.px(x+4,y-29,rp[0])
         if (x-262)%22==8: f.line(x,y-38,x,y-7,rp[2]); f.line(x+4,y-29,x+6,y+3,rp[1])
     post(f,264,164,216,8,3); post(f,272,172,228,9,4); f.rope(259,176,270,180,RP_,3,tw=4)
     for k,x in enumerate(range(280,480,11)): rag(f,x,yd(x)-(38 if k%2 else 29),int(10+(k*7)%9),RAGS[(k*3)%5])
     rag(f,268,176,17,RAGS[0],4); rag(f,262,170,13,RAGS[2])
-    for x,y,a in [(150,214,8),(120,210,13),(28,222,18),(70,206,9)]: rock(f,x,y,a,a*.7,LIM,int(x)+2,shadow=LIM[0])
-    for x,y in [(136,212),(160,219),(10,214),(88,214),(248,212)]: f.grass(range(x-9,x+10),lambda z:y+r.integers(-1,3),11,hx('24483c 3c6844 6c9450 a8b85c dcd880'),r,.8,3)
-    for k in range(7): clump(f,20+k*40-(k%2)*9,250+(k*37)%60,14,5,hx('24483c 3c6844 5c8850 88a85c b8c878'),r)
+    for x,y,a in [(28,222,18),(70,206,9)]: rock(f,x,y,a,a*.7,LIM,int(x)+2,shadow=LIM[0])
+    for x,y in [(196,214),(10,214),(88,214),(248,212)]: f.grass(range(x-9,x+10),lambda z:y+r.integers(-1,3),11,hx('24483c 3c6844 6c9450 a8b85c dcd880'),r,.8,3)
+    for k in range(6): clump(f,20+k*40-(k%2)*9,250+(k*37)%60,14,5,hx('24483c 3c6844 5c8850 88a85c b8c878'),r)
     return dict(gorge=reg,bridge=f)
 RP_=hx('2a2e2c 5c5440 948058 c8ac74 f0dca0')
 SKY4=hx('4c8ca0 78a8a8 a4bca4 ccc898 ecd494 f8e0a0')
@@ -119,7 +133,7 @@ def d4():
         e=x0+(n1(H,9,k+3)*10)[:,None]-((X-x0)<14)*0; rnd=np.clip(14-(X-e),0,14)**2*.045; topy=y+rnd+(n1(W,40,k)*5)[None,:]
         m=(X>e)&(Y>=topy)&(Y<y+h+12); t=Y-topy; fl=noise(4,22,40+k,2)
         f.paint(m,np.clip(.86-(t>6)*.30+(fl-.5)*.42-(t>h-3)*.15-np.clip((X-400)/200.,0,.2),0,.999),LIM,.1); f.a[m&(t<1.2)]=LIM[5]; f.a[m&(np.abs(t-6)<.9)]=LIM[2]
-    f2=layer(); ledge(f2,208,900,27,r); over(f,f2)
+    f2=layer(); ledge(f2,208,900,27,r); wallfoot(f2,209); over(f,f2)
     # lowest step: face with the old fish carvings
     m=(Y>=236)&(Y<268); 
     for k,x in enumerate(range(24,480,46)): fish(f,x+(k%2)*5,256+(k%2)*3,1.25,1 if k%3 else -1)
@@ -174,7 +188,7 @@ def d5():
     m=np.abs(Y-226-(n1(W,60,7)*8-4)[None,:])<13; u,v=persp(196,k=.5); b,h=vor(u/11.,v*12,17); f.paint(m,np.clip(.55+(h-.5)*.45-(b<.13)*.5+(noise(6,3,3)-.5)*.3,0,.99),ROK[:],.1)
     heather(f,[212,240],r)
     for x,y,a in [(130,214,12),(18,210,20),(376,212,18),(280,252,9),(448,246,22),(100,262,15)]: rock(f,x,y,a,a*.7,ROK,int(x),shadow=HEA[0])
-    birch(f,276,214,150,62,3,r,10); birch(f,304,220,176,74,4,r,12); birch(f,392,210,130,54,6,r,9); birch(f,40,212,190,60,9,r,12)
+    birch(f,262,211,150,62,3,r,10); birch(f,290,213,176,74,4,r,12); birch(f,392,210,130,54,6,r,9); birch(f,2,212,190,60,9,r,12); f.grass(list(range(252,273))+list(range(279,302)),lambda x:215+r.integers(-1,2),8,HEA[1:],r,.8,2,1.6)
     return dict(heath=reg,birches=f)
 def sky6():
     c=C(); rp=hx('243c64 34547c 507494 7894a4 a8a89c e8a868 f8c878'); c.paint(np.ones((H,W),bool),np.clip(((Y+120)/262.)**1.2,0,.999),rp,.4); return c
@@ -186,13 +200,13 @@ def d6():
     # the drag mark: one wide smooth trough across the snow, towards the mountain
     c0=222+(X-190)*-.0+(n1(W,80,9)*8-4)[None,:]+16; d=np.abs(Y-c0); tr=(d<8); f.shift(tr,[(SNO[i],SNO[max(i-1,0)]) for i in range(1,5)]+[(hh[i],hh[max(i-1,0)]) for i in range(1,6)]); f.a[(np.abs(d-8)<1)&(Y<c0)&m]=SNO[0]; f.a[(np.abs(d-9)<1.2)&(Y>c0)&m]=SNO[4]
     st=hx('1c2840 344460 58708c 8498a8 b8bcb4 f0c898')
-    for k,(x,y,s) in enumerate([(262,212,1.0),(286,204,.82),(304,197,.68),(317,191,.56),(327,186,.46),(334,182,.38),(120,220,1.15),(38,236,1.4)]):
+    for k,(x,y,s) in enumerate([(246,212,1.0),(266,204,.82),(280,197,.68),(289.5,191,.56),(296,186,.46),(301,182,.38),(123,220,1.15),(38,236,1.4)]):
         w,h=9*s,30*s; e=(np.abs(X-x+(Y-y)*.06*(-1)**k)<w*(.75+.25*np.clip((Y-y+h)/h,0,1)))&(Y>y-h+np.abs(X-x)*.35)&(Y<y+2); f.a[ell(x+5*s,y+2,w*1.5,2.6*s+.6)]=hh[0]; obj(f,e,.56-(X-x)/w*.3+(noise(5,6,k+80)-.5)*.5,st); f.a[e&(Y<y-h+4+np.abs(X-x)*.35)]=SNO[4]
-    for x,y,a in [(400,212,22),(150,212,9),(444,240,26),(76,212,13),(300,262,12)]: rock(f,x,y,a,a*.7,st,int(x),shadow=hh[0]); g=ell(x-a*.1,y-a*.5,a*.75,a*.25); f.a[g&(noise(5,3,int(x))>.4)]=SNO[4]
+    for x,y,a in [(400,212,22),(150,212,9),(444,240,26),(76,212,13),(284,262,12)]: rock(f,x,y,a,a*.7,st,int(x),shadow=hh[0]); g=ell(x-a*.1,y-a*.5,a*.75,a*.25); f.a[g&(noise(5,3,int(x))>.4)]=SNO[4]
     return dict(heath=reg,snowground=f)
 # ---------- rest: the hanging camp
 def camp():
-    r=np.random.default_rng(33); f=layer(); gr=hx('101c2c 1a2c34 2c443c 4c5c40 847c44 c8a450'); FX,FY=286,214; T=TH[0]; fl=1+.06*math.sin(3*T); g=np.exp(-np.hypot(X-FX,(Y-FY)*1.7)/40.)*fl
+    r=np.random.default_rng(33); f=layer(); gr=hx('101c2c 1a2c34 2c443c 4c5c40 847c44 c8a450'); FX,FY=292,214; T=TH[0]; fl=1+.06*math.sin(3*T); g=np.exp(-np.hypot(X-FX,(Y-FY)*1.7)/40.)*fl
     e=n1(W,30,4)*7; m=Y>=202+e[None,:]; f.paint(m,np.clip(.30+(noise(17,4,5)-.5)*.45+g*.6,0,.999),gr,.2)
     for y in range(204,372,5):
         for x in range(W):
@@ -217,14 +231,15 @@ def camp():
     f.a[ell(FX,FY+8,19,4)]=gr[0]; m=(np.abs(X-FX)<13-np.abs(Y-FY)*.25)&(Y>FY-13)&(Y<FY+9); obj(f,m,.55-np.abs(X-FX)/40.+(noise(5,5,2)-.5)*.3,hx('341c28 683430 a05438 cc7c48 ecac68'))
     m=ell(FX,FY+1,6.5,6)&(Y<FY+5); f.paint(m,np.clip(.95-np.hypot(X-FX,Y-FY-2)*.09+(lnoise(3,3,5)-.5)*.8,0,.99),hx('a82c24 dc5c24 f49c38 fcd45c fff4b8')); f.a[edge(m)]=hx('341c28')[0]
     m=ell(FX,FY-18,11,7)&(Y>FY-22); obj(f,m,.42-(Y-FY+18)*-.05-(X-FX)/60.,hx('14182a 2c3444 4c5860 7c8480 b8b090')); f.a[rect(FX-12,FY-23,FX+13,FY-21)]=hx('7c8480')[0]
-    for k in range(5):   # steam
-        p=(k/5.+T/(2*math.pi))%1; xx=FX+math.sin(p*7+k)*4*p+p*5; yy=FY-26-p*34; sz=1+int(p*2.4); q=ell(xx,yy,sz+.6,sz+.2); 
+    for k in range(9):   # steam
+        p=(k/9.+T/(2*math.pi))%1; xx=FX+math.sin(p*7+k)*4*p+p*5; yy=FY-26-p*34; sz=1+int(p*2.4); q=ell(xx,yy,sz+.6,sz+.2); 
         if p<.85: f.a[q]=hx('a8a890 88908c 68787c')[int(p*3)]
     # bow against the tree, boots beside it, quiver and bowl
-    for q in range(62): t=q/62.; f.px(272+9*math.sin(t*math.pi)-t*5,214-q,WOOD[4]); f.px(273+9*math.sin(t*math.pi)-t*5,214-q,WOOD[1]); f.px(272-t*5,214-q,rp[4] if q%2 else rp[3])
-    for x in (310,320): m=rect(x,202,x+6,217)|ell(x+6,214.5,5.5,3.2)&(Y<218); obj(f,m,.5-(X-x)/22.+.1,hx('2c1c24 6c4430 a87044 dca460 f8d890'))
-    m=f.poly([(136,186),(144,184),(147,214),(138,214)]); obj(f,m,.5+(X-140)/20.,hx('241c24 4c3430 7c5438 b4844c e0b86c'))
-    for k in range(4): f.line(138+k*2,186,136+k*2.4,174-k%2*3,RAGS[k][2])
+    for q in range(62): t=q/62.; f.px(272+6*math.sin(t*math.pi)-t*5,214-q,WOOD[4]); f.px(273+6*math.sin(t*math.pi)-t*5,214-q,WOOD[1]); f.px(272-t*5,214-q,rp[4] if q%2 else rp[3])
+    f.a[ell(320,217,13,2.2)]=gr[0]
+    for x in (311,320): m=rect(x,202,x+6,217)|ell(x+6,214.5,5.5,3.2)&(Y<218); obj(f,m,.5-(X-x)/22.+.1,hx('2c1c24 6c4430 a87044 dca460 f8d890'))
+    m=f.poly([(159,186),(167,184),(170,215),(161,215)]); f.a[ell(166,215,9,2)]=gr[0]; obj(f,m,.5+(X-163)/20.,hx('241c24 4c3430 7c5438 b4844c e0b86c'))
+    for k in range(4): f.line(161+k*2,186,159+k*2.4,174-k%2*3,RAGS[k][2])
     BIR=keep; return f
 SC={
  'elf-day2':dict(title='The stranded boats',mist=1,frame=d2),

@@ -79,7 +79,7 @@ def fire(f,x,y):
             f.a[(np.abs(X-cx+n*7*t)<hw)&(Y<=y+dy)&(Y>y+dy-h*sc)]=FI[i]
     for sx,sy in S[7:]: obj(f,ell(sx,sy,4.4,3.2),.34+(Y<sy-1)*.4,STO)
     for k in range(9):   # embers rise and die; each starts at its own moment
-        p=(k/9.+TH[0]/(2*math.pi))%1; ex=x+(k*7%13-6)+p*12+math.sin(p*7+k)*3; ey=y-30-p*(50+k*5)
+        p=(k/9.+TH[0]/(2*math.pi))%1; ex=x+(k*7%13-6)+p*12+math.sin(p*7+k)*3; ey=y-28-p*(28+k*3)
         if p<.93: f.px(ex,ey,FI[int(np.clip(3-p*3.4,0,3))]); f.px(ex,ey+1,FI[int(np.clip(2.6-p*3,0,3))])
 def bucket(f,x,yb):
     f.a[ell(x-4,yb,19,4)]=DI[0]; t=(Y-(yb-23))/23.; hw=10+3.5*t; u=(X-x)/hw; m=(np.abs(u)<1)&(Y>=yb-23)&(Y<yb+2-u*u*3); a=np.arcsin(np.clip(u,-1,1))*3.2
@@ -100,11 +100,11 @@ def fore():
                 l=float(LT[int(np.clip(yy+OY,0,H-1)),x]); hh=h*r.uniform(.5,1.2); ln=r.normal(0,2)+sway(x+yy,1.6); i=int(np.clip(l*4.2+r.uniform(0,1.6),0,4)); yy+=r.integers(-2,3)
                 for q in range(int(hh)): t=q/hh; f.px(x+ln*t*t,yy-q,GR[min(i+(t>.6),5)])
     tuft([lambda x:206+e[x]],10,.8); tuft([lambda x:k1[x]],6,.45)
-    wagon(f)
+    w_=layer(); wagon(w_); w_.a=np.roll(w_.a,20,1); over(f,w_)   # 20 px in, so the big wheel is whole on a phone
     # roadside thorn bush and a low boundary stone behind the armour
     hd=hx('101828 1a2834 2a3c36 4c5030 847038'); 
     for x,y,a,b in [(352,200,22,14),(376,192,28,22),(410,200,30,16),(452,190,36,26),(478,200,24,20)]: f.leaves(x,y,a,b,int(a*b*2.1),hd,r,lx=-.7,ly=-.5,bias=-.15,sw=.6)
-    donkey(f,424,221); armour(f,312,219); bucket(f,205,223); fire(f,FX,FY)
+    donkey(f,424,221); armour(f,291,219); bucket(f,205,223); fire(f,FX,FY)
     for x,y in [(226,236),(292,238),(181,241),(328,243)]: f.a[ell(x+(3 if x>FX else -3),y+1,5,2)]=DI[0]; obj(f,ell(x,y,4,2.6),.5+(X-x)*(1 if x<FX else -1)/12.-(Y-y)/9.,STO)
     # firewood, and the bread and jug waiting for supper
     for x,y in [(226,229),(232,231)]: pass

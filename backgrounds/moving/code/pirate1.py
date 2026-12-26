@@ -27,20 +27,21 @@ def boat_mast(c,x,yb,h,seed,k=.25):
         for q in range(-L+1,L): o=2+int(1.4*abs(math.sin(q*.8))); c.a[OY+y+1:OY+y+1+o,x+q]=s[3 if q<0 else 2]; c.px(x+q,y+1+o,s[0])
     for d in (-1,1): c.line(x,yb-h+4,x+d*int(h*.24),yb-3,w[2])
     L=int(h*.3); m=(np.abs(X-x)<L+(yb-Y)*.6)&(Y>=yb-6)&(Y<yb); c.paint(m,np.clip(.65-(X-x)/L*.3-(Y-yb+6)*.05,0,.99),w); c.a[rect(x-L-3,yb-6,x+L+4,yb-5)]=w[5]
-def region():
+def region(lx=280):   # lx: where the lighthouse stands
     r=np.random.default_rng(5); c=layer(); hz=142
     # the goal: one thin leaning line of smoke, far out at sea
     sm=hx('8cb0a8 a8c0b0 c4d0bc'); wb=lnoise(6,7,77,3)-.5
     for y in range(40,hz):
         t=(hz-y)/102.; x=236+20*t**1.7+math.sin(t*9-TH[0])*2.4*t; w=.9+4.2*t; d=(X[y+OY]-x)/w+wb[y+OY]*2.6*min(1,t*2); q=(np.abs(d)<1)&(wb[y+OY]*.9>t*.75-.78)
         if q.any(): c.a[OY+y,q]=[sm[int(np.clip(1.4-v*1.2,0,2))] for v in d[q]]
+    q=np.abs(X-235)/17.; m=(q<1)&(Y>=hz-8*(1-q**1.6)-(n1(W,4,12)*3)[None,:])&(Y<hz); c.paint(m,np.clip(.55-(X-235)/50.,0,.99),hx('7c9ca0 8cacaa 9cb8b0'))   # the far island the smoke comes from
     b=layer(); b.a[:]=c.a
     # headland, mole and lighthouse
     rk=hx('3c5c64 5c7470 848c78 b4ac88 dccc9c')
     hh=hz-26*np.exp(-((np.arange(W)-420)/60.)**2)-9*np.exp(-((np.arange(W)-284)/22.)**4)-(n1(W,9,8)-.3)*6
     m=(Y>=hh[None,:])&(Y<hz)&(X>258); g=noise(6,9,4,3); gx=np.roll(g,-2,1)-np.roll(g,2,1); b.paint(m,np.clip(.55+gx*2.2-(Y-hz+10)*.01,0,.999),rk)
     for x in range(345,480,6): b.leaves(x,hh[x]+1,6,4,40,pale(PL,.3),r,size=1)
-    lt=hx('6c8088 98a4a0 c8c8b4 ece4c8 fff8e4'); x,y0=280,64; hw=np.maximum(6+4.5*(Y-y0)/72.,2); u=(X-x)/hw
+    lt=hx('6c8088 98a4a0 c8c8b4 ece4c8 fff8e4'); x,y0=lx,64; hw=np.maximum(6+4.5*(Y-y0)/72.,2); u=(X-x)/hw
     b.paint((np.abs(u)<1)&(Y>=y0)&(Y<136),np.clip(.68-u*.4+(noise(3,3,4)-.5)*.25,0,.999),lt)
     b.paint((np.abs(u)<1)&(Y>=88)&(Y<104),np.clip(.6-u*.42,0,.999),hx('1c3c68 2c5c8c 4c84ac 84b4c4'))
     for wy in (76,112): b.a[OY+wy:OY+wy+5,x-1:x+2]=lt[0]
@@ -66,7 +67,7 @@ def region():
     reflect(c,bb,hz,SEA,6,amp=.3,dim=.75,bias=.03); c.a[(Y>=hz)&(Y<hz+2)&(n>.42)]=SEA[6]
     c.a[(Y>hz+4)&(n>.76)]=SEA[7]
     return c
-def ship(oy=0,o=-62):
+def ship(oy=0,o=-37):
     """our ship, moored at the right edge. o moves it sideways, oy is the bob on the water"""
     f=layer(); r=np.random.default_rng(3); X_=X-o; top=lambda x: 150-14*np.clip((x-392)/90.,0,1)**1.5-10*np.clip((400-x)/30.,0,1)**1.4
     lft=372+np.clip(Y-140,0,60)*.42; m=(X_>=lft)&(Y>=top(X_))&(Y<214)
@@ -90,7 +91,7 @@ def ship(oy=0,o=-62):
         x+=o; p=f.poly([(x,y),(x+w,y-2),(x+w-1,y+h),(x+1,y+h+1)]); f.paint(p,np.clip(.72-(Y-y)*.03+(noise(4,4,x)-.5)*.4,0,.99),q); f.a[edge(p)&((X+Y)%3<2)]=sl[4]
     for x in range(372,526,15): y=int(34-(x-362)*.093); f.a[OY+y:OY+y+5,x+o:x+o+2]=RP[3]
     f.a=np.roll(f.a,oy,0); f.a[:3]=f.a[3]
-    f.rope(389+o,150+oy,311,204,RP,3,sag=3+oy,tw=5); return f
+    f.rope(389+o,150+oy,297,204,RP,3,sag=3+oy,tw=5); return f
 CAT=["...K....K.......","..KOK..KOK......","..KOOKKOOK......",".KOOoOOoOOK.....",".KOYKOOYKOK.....",".KOOOWWOOOK.....","..KOWkkWOK......","...KOWWOKKK.....","...KWWWOOOoK....","..KOWWWOOOOoK...","..KOWWOOoOOoK...","..KOOWOOOoOOoK..","..KOOWOOOoOOoK..","..KOOWOOOoOOoK..","..KOWWOWWoooK...","...KKKKKKKKKK..."]
 GULL=["WW........WW",".WWw....wWW.","..wWWwwWWw..","....WWWWk...",".....gg....."]
 def crate(f,x,yb,w,h,seed):
@@ -122,12 +123,12 @@ def fore(reg=None):
     c0=(Y>=top-3)&(Y<top+4); f.paint(c0,np.clip(.93-(Y-top+3)*.10-(X%37==0)*.5+(noise(8,3,5)-.5)*.25,0,.99),ST); f.a[(Y==top+4)]=ST[0]
     # left: barrels, lemon crates; inside the phone strip: coil, cat on the post
     barrel(f,30,222,34,46); barrel(f,62,216,28,38); barrel(f,8,240,36,48)
-    crate(f,84,226,42,26,3); crate(f,92,200,30,20,9)
-    for k in range(9): lemon(f,96+k*2.7+r.uniform(-1,1),179-(k%3)*2.6-(1.5 if 2<k<7 else 0),k==5)
-    for k in range(13): lemon(f,89+(k%7)*5.2+(k//7)*2.4,199-(k//7)*3.6) if k%7>4 or k>20 else None
+    crate(f,66,226,42,26,3); crate(f,74,200,30,20,9)
+    for k in range(9): lemon(f,78+k*2.7+r.uniform(-1,1),179-(k%3)*2.6-(1.5 if 2<k<7 else 0),k==5)
+    for k in range(13): lemon(f,71+(k%7)*5.2+(k//7)*2.4,199-(k//7)*3.6) if k%7>4 or k>20 else None
     for x,y in [(134,232),(143,228),(128,240)]: f.a[ell(x+2,y+2,5,2)]=ST[0]; lemon(f,x,y)
-    coil(f,154,217,15,3); bollard(f,304,218); sprite(f,296,178,CAT,dict(K=hx('3c1c20')[0],O=hx('dc8440')[0],o=hx('a85030')[0],W=hx('fff0d0')[0],Y=hx('e4e478')[0],k=hx('a04840')[0]))
-    for q in range(16): f.paint(ell(309+3*math.sin(q*.3)+sway(0,3.2)*(q/16.)**1.5,194+q*.8,1.9,1.6),.6 if q%5 else .1,hx('3c1c20 a85030 dc8440'))   # tail hangs down the post
+    coil(f,154,217,15,3); bollard(f,290,218); sprite(f,282,178,CAT,dict(K=hx('3c1c20')[0],O=hx('dc8440')[0],o=hx('a85030')[0],W=hx('fff0d0')[0],Y=hx('e4e478')[0],k=hx('a04840')[0]))
+    for q in range(16): f.paint(ell(295+3*math.sin(q*.3)+sway(0,3.2)*(q/16.)**1.5,194+q*.8,1.9,1.6),.6 if q%5 else .1,hx('3c1c20 a85030 dc8440'))   # tail hangs down the post
     crate(f,434,238,40,30,21); barrel(f,416,246,30,40)
     return f
 def sky():

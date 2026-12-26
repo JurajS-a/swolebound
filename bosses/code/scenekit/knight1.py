@@ -2,7 +2,7 @@ from kit import *
 DAY=dict(sky=hx('4c7aa8 6494b8 84aec4 a8c6cc cedad0 ece6d0 f6efd8'),cloud=hx('98a8b4 b8c0c0 d8d6c8 f0e8d2 fcf6e4'),cl_light=(-.55,-.75),
  far=hx('8aa8b0 9cb8b6 b0c6ba'),far2=hx('6c9090 80a294 98b498'),hill=hx('4c6e58 64865a 849e60 a8b86c'),wheat=hx('7c5c2c a87c34 cca044 e6c45c f6e08c'),
  stub=hx('8c7848 ac9858 c8b470 dccc8c'),green=hx('3c5a3c 567a42 7c9a4c a4b85c'),hedge=hx('1e2e2e 2c4634 42623a 648044 8c9c50'),
- board=hx('30303a 54504c 807458 ac9c70 d4c494 f0e4bc'),roof=hx('381c2c 602c30 8c4434 b8643c dc8c50'),cloth=hx('9c9078 c4b898 e4dcbc f8f2d8'),keep=hx('70889c 8a9ca4 a4b0ac'),lit=None,mx=164)
+ board=hx('30303a 54504c 807458 ac9c70 d4c494 f0e4bc'),roof=hx('381c2c 602c30 8c4434 b8643c dc8c50'),cloth=hx('9c9078 c4b898 e4dcbc f8f2d8'),keep=hx('70889c 8a9ca4 a4b0ac'),lit=None,mx=164,kx=222)
 EVE=dict(sky=hx('24385c 34507a 4c7088 7c9490 b8b080 e4c070 f8dc98'),cloud=hx('4c5c74 846c68 c08054 ecac5c fcdc90'),cl_light=(.6,.55),
  far=hx('5c7484 74868a 8c9488'),far2=hx('485c6c 586c70 707c70'),hill=hx('2a3c48 38504a 526248 80783e'),wheat=hx('4c3830 70502e 987034 c4943e e8bc58'),
  stub=hx('4a4440 685844 887048 b0904c'),green=hx('243840 34503e 526840 7c7e40'),hedge=hx('141c28 1c2c30 2c4032 445434 6c6a38'),
@@ -15,13 +15,13 @@ def region(P,seed=3):
         h=b-(n1(W,s,sd,4)-.4)*a; m=Y>=h[None,:]; c.paint(m,np.clip(.8-(Y-h[None,:])*k+(noise(7,3,sd)-.5)*tex,0,.999),ramp); return h
     ridge(134,22,80,31,P['far']); 
     # the keep: a small grey tooth, one tower snapped
-    kp=P['keep']; c.paint(((np.abs(X-262)<10+(Y-126)*1.1)&(Y>=124)&(Y<136)),np.clip(.6-(X-262)/30.,0,.99),kp)
-    m=rect(253,113,272,127); c.paint(m,np.clip(.62-(X-262)/40.,0,.99),kp); c.a[rect(261,121,264,127)]=kp[0]
-    for x in range(256,270,3): c.a[OY+111:OY+113,x:x+2]=kp[1]
+    kp=P['keep']; kx=P.get('kx',262); o=kx-262; c.paint(((np.abs(X-kx)<10+(Y-126)*1.1)&(Y>=124)&(Y<136)),np.clip(.6-(X-kx)/30.,0,.99),kp)
+    m=rect(253+o,113,272+o,127); c.paint(m,np.clip(.62-(X-kx)/40.,0,.99),kp); c.a[rect(261+o,121,264+o,127)]=kp[0]
+    for x in range(256+o,270+o,3): c.a[OY+111:OY+113,x:x+2]=kp[1]
     for x,y,w,cr in [(253,105,5,1),(259,108,4,1),(266,117,4,0),(271,104,5,1)]:   # four towers, the third snapped off
-        c.paint(rect(x-w//2,y,x-w//2+w,127),np.clip(.85-(X-x+w/2)/w*.8,0,.99),kp)
+        x+=o; c.paint(rect(x-w//2,y,x-w//2+w,127),np.clip(.85-(X-x+w/2)/w*.8,0,.99),kp)
         if cr: c.a[OY+y-2:OY+y,x-w//2]=kp[2]; c.a[OY+y-2:OY+y,x-w//2+w-1]=kp[0]; c.a[OY+y-2:OY+y,x]=kp[1]
-    c.a[OY+108:OY+113,264:268]=np.where(np.array([[1,0,0,0],[1,1,0,0],[1,1,0,1],[1,1,1,1],[1,1,1,1]])[...,None]>0,np.array(kp[1]),c.a[OY+108:OY+113,264:268])
+    c.a[OY+108:OY+113,264+o:268+o]=np.where(np.array([[1,0,0,0],[1,1,0,0],[1,1,0,1],[1,1,1,1],[1,1,1,1]])[...,None]>0,np.array(kp[1]),c.a[OY+108:OY+113,264+o:268+o])
     ridge(141,14,60,32,P['far2'])
     # patchwork of fields, nearer bands are taller
     hs=[]
@@ -104,8 +104,8 @@ def scarecrow(f,x,yb,seed):
     sprite(f,x+13,yb-60,ROOK,{'K':hx('141824')[0],'k':hx('3c4a60')[0]})
 def fore():
     r=np.random.default_rng(6); f=layer()
-    for x,h,w,s,ln in [(76,50,30,1,5),(102,56,32,2,-4),(130,47,28,3,-7),(424,52,30,4,5),(452,48,30,5,-5)]: sheaf(f,x,196,h,w,s,ln)
-    scarecrow(f,306,184,3)
+    for x,h,w,s,ln in [(154,37,27,1,4),(131,43,29,2,-3),(206,44,28,3,-5),(424,52,30,4,5),(452,48,30,5,-5)]: sheaf(f,x,196,h,w,s,ln)
+    scarecrow(f,272,184,3)
     k1,k2=ground(f,204,40,(212,250),None,DIRT,GRA,r)
     top=181+(n1(W,40,17)*7-3.5); gap=(X>=352)&(X<396); top2=np.where((np.arange(W)>330)&(np.arange(W)<352),top+(np.arange(W)-330)*.75,top); top2=np.where((np.arange(W)>=396)&(np.arange(W)<414),top+(414-np.arange(W))*1.0,top2)
     m=(Y>=top2[None,:])&(Y<209)&~gap; stones(f,m,0,W,174,209,7,14,STO,23)

@@ -49,9 +49,9 @@
    "src": "quarry-move.png",
    "kind": "frames",
    "x": 5,
-   "y": 235,
+   "y": 217,
    "w": 467,
-   "h": 99,
+   "h": 117,
    "cols": 4,
    "n": 16,
    "fps": 7
