@@ -92,7 +92,7 @@ const total=(g,x,y,wk,part,size=34)=>{const n=wk.kg||wk.reps||0;if(!n)return 0;c
 
 // ---- the picture to share: 270 x 480 art pixels, four times as large
 async function picture(week,game){const st=game.rules?.state?.()||{},wk=read(week,st.unit),T=T_(wk.cls),W=270,H=480,stand=poseOf(week),honor=titleOf(week),id=week.boss.id;
-  const[b,sc,p,title,shade]=await Promise.all([boss(id,game),game.scene(wk.cls+'-day7'),game.hero(wk.hero,wk.levels,view(SMALL,stand,clip(stand)?.still??2)),game.image('fight/logo.png').catch(()=>null),shadeOf(game,wk.cls,id,'down'),loud()]);
+  const[b,sc,p,title,shade]=await Promise.all([boss(id,game),game.scene(wk.cls+'-day7'),game.hero(wk.hero,wk.levels,view(SMALL,stand,clip(stand)?.still??2)),game.image('game/logo.png').catch(()=>null),shadeOf(game,wk.cls,id,'down'),loud()]);
   const c=sheet(W,H),g=c.getContext('2d'),play=Object.create(ScenePlayer.prototype),at=beside(b),floor=254;
   play.ox=cl(Math.round((at.left+at.right-W)/2),0,sc.w-W);play.oy=sc.feet[1]-floor;const bx=140-play.ox,by=252-play.oy,hx=at.hero-play.ox;
   ground(play,g,sc,3,shade,()=>{if(!shade)oval(g,bx+100,by+b.down.ground,94,4);g.drawImage(b.pic.down,bx,by);oval(g,hx+2,floor+3,33,3);g.drawImage(p,hx-(p.width>>1),floor+4-p.height+7);});
@@ -101,7 +101,7 @@ async function picture(week,game){const st=game.rules?.state?.()||{},wk=read(wee
   if(honor){const t=F.width(all,'text')<150?all:honor,w=F.width(t,'text')+24;strip(g,W-w+4,82,w,19,GOLDS.slice(1),{cut:7});slope(g,W-w+15,95,t,'text','#3c1c14');}
   total(g,12,y+53,wk,1);facts(wk,week.id==='last-days').forEach((t,i)=>{const w=F.width(t,'text');slope(g,W-12-w,y+52+i*15-Math.round((W-12-w)*UP),t,'text',T.text);});
   const best=[...wk.all].sort((a,b)=>b.gold-a.gold||b.volume-a.volume).slice(0,5);best.forEach((e,i)=>line(g,T,10,y+92+i*17,W-20,e,9));
-  const o=sheet(W*4,H*4),q=o.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(c,0,0,o.width,o.height);if(title){q.imageSmoothingEnabled=true;q.drawImage(title,(o.width-title.width)>>1,56);}return o;}
+  const o=sheet(W*4,H*4),q=o.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(c,0,0,o.width,o.height);if(title)q.drawImage(title,(o.width-title.width*3)>>1,20,title.width*3,title.height*3);return o;}
 
 // ---- the page
 const CSS='.fight{position:absolute;inset:0;overflow:hidden;background:#10101a;user-select:none;-webkit-user-select:none}.fight canvas,.fight .hits{position:absolute;top:0;left:50%;transform:translateX(-50%)}.fight canvas{image-rendering:pixelated}.fight .hits{pointer-events:none}.fight button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.fight button:focus-visible{outline:2px solid #fff6dc;outline-offset:1px}.fight p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.fight img{position:absolute;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}';

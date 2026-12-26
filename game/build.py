@@ -68,6 +68,9 @@ if TEST:html=html.replace('<title>SwoleBound</title>','<title>SwoleBound test ve
 if REAL:
     # the version for the contest: own website, real workouts from Hevy, the privacy page beside it
     html=html.replace('</head>','<script>window.SWOLE_REAL=true</script></head>')
+    # the game's name and icon when somebody puts it on the home screen of their phone
+    json.dump({'name':'SwoleBound','short_name':'SwoleBound','start_url':'./','display':'browser','background_color':'#10101a','theme_color':'#10101a','icons':[{'src':f'game/icon-{n}.png','sizes':f'{n}x{n}','type':'image/png'} for n in(192,512)]},open(OUT+'/manifest.json','w'));made.add('manifest.json')
+    html=html.replace('<link rel="apple-touch-icon"','<link rel="manifest" href="manifest.json">\n<link rel="apple-touch-icon"',1)
     # what chats and social apps show when the link is shared. PREVIEW: juraj's pick from logo/share
     put(f'{ROOT}/logo/share/{PREVIEW}.png','preview.png');site=re.search(r'SITE_URL = "([^"]+)"',open(ROOT+'/rules/server/wrangler.toml').read())[1].rstrip('/')
     say='Your Hevy workouts build a hero and beat a boss every week.';tags=[('property','og:type','website'),('property','og:title','SwoleBound'),('property','og:description',say),('property','og:url',site+'/'),('property','og:image',site+'/preview.png'),('property','og:image:width','1200'),('property','og:image:height','630'),('name','twitter:card','summary_large_image'),('name','description',say)]
@@ -77,7 +80,7 @@ if REAL:
     if '[' in text:print('privacy page still has open fields:',', '.join(sorted(set(re.findall(r'\[[^\]]+\]',text)))))
     para=lambda t:re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t.replace('&','&amp;').replace('<','&lt;'))
     body='<h1>'+text.split('**',1)[0].strip().capitalize()+'</h1>'+''.join('<p>'+para(q.strip())+'</p>' for q in text.split('**',1)[1].split('\n\n') if q.strip())
-    open(OUT+'/privacy.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SwoleBound privacy</title><style>body{margin:0;background:#1c1826;color:#f4ead0;font:17px/1.55 Georgia,serif}main{max-width:640px;margin:auto;padding:32px 20px 64px}h1{color:#f0c868;font-size:28px;line-height:1.2}a{color:#f0c868}</style></head><body><main>'+body+'<p><a href="./">Back to the game</a></p></main></body></html>');made.add('privacy.html')
+    open(OUT+'/privacy.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SwoleBound privacy</title><link rel="icon" type="image/png" href="game/tab.png"><style>body{margin:0;background:#1c1826;color:#f4ead0;font:17px/1.55 Georgia,serif}main{max-width:640px;margin:auto;padding:32px 20px 64px}h1{color:#f0c868;font-size:28px;line-height:1.2}a{color:#f0c868}</style></head><body><main>'+body+'<p><a href="./">Back to the game</a></p></main></body></html>');made.add('privacy.html')
 open(OUT+'/index.html','w').write(html);made.add('index.html')
 for d,_,fs in os.walk(OUT):
     for f in fs:

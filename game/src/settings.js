@@ -28,24 +28,25 @@ function white(g,x,y,w,h,down){const R=(a,b,c,d,f)=>{g.fillStyle=f;g.fillRect(a,
   for(const[i,j]of[[3,1],[2,2],[1,3]])R(x+i,Y+j,w-2*i,H-2*j+(down?-1:0),'#ffffff');if(!down){R(x+3,y+h-3,w-6,2,'#b4aec0');R(x+2,y+h-4,w-4,1,'#b4aec0');}
   const t='Connect with Hevy',tw=Frames.width(t,'text'),a=x+((w-tw-23)>>1),m=Y+(H>>1);BELL.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')R(a+i,m-5+j,1,1,BELLS[r[i]]);});
   Frames.text(g,a+23,m+5,t,'text','#14141e');}
-S.connect={async open(root,game){let sc=null,men=null;const F=Frames;
+S.connect={async open(root,game){let sc=null,men=null,mark=null;const F=Frames;
   const low=()=>ui.H-Math.max(122,Math.round(ui.H*.37)),bw=()=>Math.min(ui.W-12,190),bx=()=>(ui.W-bw())>>1,
     down=()=>Math.max(0,Math.min(18,Math.floor(ui.H-low()-80-(innerHeight<=600?86:112)/ui.u))); // juraj: the buttons a bit lower, as far as the text below leaves room
   const ui=PixelStage(root,game,{label:'SwoleBound. An elf, a knight and a pirate flex in front of a castle',
     build:ui=>[{id:'connect',label:'Connect with Hevy',x:bx(),y:low()+10+down(),w:bw(),h:31,f(){if(game.online)location.href='auth/start';else tell('This works once the game is online. Until then, try the demo.',true);}},
       {id:'demo',kind:'board',label:'Try the demo',x:bx()+((bw()-130)>>1),y:low()+47+down(),w:130,h:25,f:()=>game.tryDemo()}],
     draw(ui,g){const W=ui.W,H=ui.H,y=low();if(sc)ui.scene(sc,(W>>1)-35,y);else{g.fillStyle='#101428';g.fillRect(0,0,W,H);}
+      if(mark)F.logo(mark,ui.Z,ui.u,W,4,Math.max(50,y-158));
       if(men)g.drawImage(men,(W-men.width)>>1,y-158);
       for(let j=0;j<H-y+8;j++){g.fillStyle=`rgba(16,14,30,${Math.min(1,j/26)})`;g.fillRect(0,y+4+j,W,1);}
       white(g,bx(),y+10+down(),bw(),31,ui.down==='connect');ui.paint('none');}});
   const pg=root.querySelector('.pg'),box=document.createElement('div');box.className='join';
   box.innerHTML=`<style>.join{position:absolute;inset:0;pointer-events:none;font-family:GrenzeUI,Georgia,serif;color:#c9c0b4;text-align:center}
-.join img{position:absolute;left:7%;width:86%;top:5%}.join .low{position:absolute;inset:auto 0 0;padding:0 22px max(8px,env(safe-area-inset-bottom))}
+.join img{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated}.join .low{position:absolute;inset:auto 0 0;padding:0 22px max(8px,env(safe-area-inset-bottom))}
 .join p{text-wrap:balance;margin:6px auto 0;max-width:330px;font-size:14.5px;line-height:1.25}.join .hot{color:#ffd98a}.join a{pointer-events:auto;color:inherit;display:inline-block;padding:6px 4px}
 @media (max-height:600px){.join p{margin-top:3px;font-size:13.5px}.join a{padding:2px 4px}}</style>
-<img src="fight/logo.png" alt="SwoleBound"><div class="low"><p class="why" role="status"></p><p><a href="privacy.html">Privacy</a> · Not made or endorsed by Hevy</p></div>`;
+<img src="game/logo.png" alt="SwoleBound"><div class="low"><p class="why" role="status"></p><p><a href="privacy.html">Privacy</a> · Not made or endorsed by Hevy</p></div>`;
   const why=box.querySelector('.why'),tell=(t,hot)=>{why.textContent=t;why.classList.toggle('hot',!!hot);};tell(game.connectFailed?'Hevy did not connect. Please try again.'+(game.connectWhy?` (${String(game.connectWhy).replace(/[^a-z0-9_-]/gi,'').slice(0,40)})`:''):'To build your hero, SwoleBound reads your username, workouts, exercises and weight unit from Hevy. It never changes anything there.',game.connectFailed);
   if(!game.online)box.querySelector('a').replaceWith('Demo version');
-  pg.append(box);
+  pg.append(box);mark=box.querySelector('img');
   [sc,men]=await Promise.all([game.scene('knight-day6').catch(()=>null),game.image('game/heroes.png').catch(()=>null)]);ui.start();return ui.close;}};
 })();
